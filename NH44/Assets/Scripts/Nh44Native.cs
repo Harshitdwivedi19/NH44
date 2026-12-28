@@ -29,6 +29,7 @@ namespace NH44
         public float speed_mps;
     }
 
+    [Serializable]
     [StructLayout(LayoutKind.Sequential)]
     public struct PolicyState
     {

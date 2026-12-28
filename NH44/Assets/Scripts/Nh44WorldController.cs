@@ -248,7 +248,7 @@ namespace NH44
             RenderSettings.fogColor = Palette.HorizonHaze;
             RenderSettings.fogDensity = 0.00075f;
 
-            var sun = FindFirstObjectByType<Light>();
+            var sun = FindAnyObjectByType<Light>();
             if (sun != null && sun.type == LightType.Directional)
             {
                 _sunLight = sun;
@@ -830,7 +830,7 @@ namespace NH44
             {
                 float t = Time.unscaledTime;
                 float rot = Time.deltaTime * 34f;
-                for (int i = 0; i < _anomalyCount; i++)
+                for (int i = 0; i < _anomalyCount && i < _anomalyCrystals.Length; i++)
                 {
                     if (_anomalyCrystals[i] != null)
                     {
@@ -839,9 +839,12 @@ namespace NH44
                         p.y = 12.5f + Mathf.Sin(t * 1.4f + i) * 1.1f;
                         _anomalyCrystals[i].localPosition = p;
                     }
+                    if (_anomalyShards == null) continue;
                     for (int s = 0; s < 3; s++)
                     {
-                        var shard = _anomalyShards[i * 3 + s];
+                        int shardIdx = i * 3 + s;
+                        if (shardIdx >= _anomalyShards.Length) break;
+                        var shard = _anomalyShards[shardIdx];
                         if (shard == null) continue;
                         float ang = t * 0.9f + s * (Mathf.PI * 2f / 3f) + i;
                         shard.localPosition = new Vector3(Mathf.Cos(ang) * 7.2f, 8.5f + Mathf.Sin(t * 2f + s) * 1.4f, Mathf.Sin(ang) * 7.2f);
