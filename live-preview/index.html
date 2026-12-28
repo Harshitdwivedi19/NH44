@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NH44 — Living World Corridor Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0e1318;
+    --surface: #141b23;
+    --surface-raised: #1a232e;
+    --border: #283444;
+    --text: #eef2f6;
+    --muted: #9aa8b8;
+    --highway: #d97706;
+    --highway-strong: #b45309;
+    --work: #38bdf8;
+    --leisure: #22c55e;
+    --market: #ea580c;
+    --sleep: #64748b;
+    --alert: #ef4444;
+    --arjun: #facc15;
+    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .shell {
+    display: grid;
+    grid-template-rows: 52px 1fr;
+    height: 100vh;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .brand-sub {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-readout {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .perf-readout {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--leisure);
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    min-height: 0;
+  }
+  main.map-stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible {
+    outline: 2px solid var(--highway);
+    outline-offset: -2px;
+  }
+  .map-legend {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .map-hint {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    color: var(--muted);
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  aside.inspector {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  section.panel {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  section.panel h2 {
+    margin: 0 0 10px 0;
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: var(--body);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  button:hover {
+    background: #222e3c;
+    border-color: #3a4c63;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--highway);
+    outline-offset: 2px;
+  }
+  button.active {
+    background: var(--highway-strong);
+    border-color: var(--highway);
+    color: #fff;
+  }
+  .kpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-table td {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(40, 52, 68, 0.7);
+    font-size: 12px;
+  }
+  .kpi-table tr:last-child td { border-bottom: none; }
+  .kpi-table td.label { color: var(--muted); }
+  .kpi-table td.value { text-align: right; font-weight: 600; color: var(--text); }
+  .meter-track {
+    height: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--leisure);
+    width: 76%;
+    transition: width 180ms ease;
+  }
+  .slider-group { margin: 9px 0; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .slider-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--highway);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--highway);
+    cursor: pointer;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--highway);
+    cursor: pointer;
+  }
+  .note-sample {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, .meter-fill { transition: none; }
+  }
+  @media (max-width: 820px) {
+    html, body { overflow: auto; }
+    .shell { height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 1fr; }
+    main.map-stage { height: 420px; }
+    aside.inspector { border-left: none; border-top: 1px solid var(--border); }
+    .map-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand-group">
+      <h1>NH44 Corridor Monitor</h1>
+      <span class="brand-sub">Delhi to Chandigarh autonomous society driven by Blood (nh44_sim.dll)</span>
+    </div>
+    <div class="header-meta">
+      <span class="clock-readout" id="clock">Day 1, 08:15</span>
+      <span class="perf-readout" id="tickInfo">Tick 0.000 ms (ABI v1)</span>
+      <span class="status-pill"><span class="status-dot" id="statusDot"></span><span id="statusTxt">Running</span></span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="map-stage" aria-label="NH-44 Corridor Live Simulation Map">
+      <canvas id="map" tabindex="0" aria-label="Interactive map of 12 Delhi to Chandigarh cities with 1,200 moving NPCs"></canvas>
+      <div class="map-legend" aria-label="Agent state legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--highway)"></span>Commuting</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--work)"></span>Working</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--leisure)"></span>Leisure</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--market)"></span>Market or lunch</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--sleep)"></span>Resting</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--arjun)"></span>Arjun Sharma</span>
+      </div>
+      <div class="map-hint">Drag to pan, scroll to zoom</div>
+    </main>
+
+    <aside class="inspector" aria-label="Simulation controls and inspector">
+      <section class="panel" aria-labelledby="ctrl-heading">
+        <h2 id="ctrl-heading">Playback</h2>
+        <div class="btn-row">
+          <button type="button" id="btnPause">Pause</button>
+          <button type="button" class="spd" data-dt="0.5">1x</button>
+          <button type="button" class="spd active" data-dt="2.0" aria-pressed="true">4x</button>
+          <button type="button" class="spd" data-dt="8.0">16x</button>
+          <button type="button" id="btnReset">Reset</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="econ-heading">
+        <h2 id="econ-heading">Corridor economy</h2>
+        <table class="kpi-table">
+          <tbody>
+            <tr><td class="label">Population</td><td class="value" id="sPop">1,200</td></tr>
+            <tr><td class="label">Employed</td><td class="value" id="sEmp">—</td></tr>
+            <tr><td class="label">Commuting</td><td class="value" id="sCom">—</td></tr>
+            <tr><td class="label">Car owners</td><td class="value" id="sCar">—</td></tr>
+            <tr><td class="label">Karnal residents</td><td class="value" id="sKRes">—</td></tr>
+            <tr><td class="label">Karnal workers</td><td class="value" id="sKWork">—</td></tr>
+            <tr><td class="label">Average happiness</td><td class="value" id="sHappy">—</td></tr>
+            <tr><td class="label">Average bank balance</td><td class="value" id="sBank">—</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="arjun-heading">
+        <h2 id="arjun-heading">Arjun Sharma (demo NPC)</h2>
+        <table class="kpi-table">
+          <tbody>
+            <tr><td class="label">Route</td><td class="value" id="aRoute">Mohali to Chandigarh</td></tr>
+            <tr><td class="label">Role and age</td><td class="value" id="aRole">Software Eng, 27</td></tr>
+            <tr><td class="label">Current activity</td><td class="value" id="aAct">—</td></tr>
+            <tr><td class="label">Monthly salary</td><td class="value" id="aSal">₹65,000</td></tr>
+            <tr><td class="label">Bank balance</td><td class="value" id="aBank">₹2,84,500</td></tr>
+            <tr><td class="label">Monthly rent</td><td class="value" id="aRent">₹14,000</td></tr>
+            <tr><td class="label">Happiness</td><td class="value" id="aHappy">76.0%</td></tr>
+          </tbody>
+        </table>
+        <div class="meter-track" role="progressbar" aria-label="Arjun Sharma happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76" id="barHappyWrap">
+          <div class="meter-fill" id="barHappy"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="lab-heading">
+        <h2 id="lab-heading">AI laboratory policies</h2>
+        <div class="slider-group">
+          <label class="slider-label" for="rFuel">
+            <span>Fuel price multiplier</span>
+            <span class="slider-val" id="vFuel">1.00x</span>
+          </label>
+          <input id="rFuel" type="range" min="0.5" max="3.0" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rProp">
+            <span>Property price multiplier</span>
+            <span class="slider-val" id="vProp">1.00x</span>
+          </label>
+          <input id="rProp" type="range" min="0.5" max="3.0" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rSpeed">
+            <span>NH-44 speed multiplier</span>
+            <span class="slider-val" id="vSpeed">1.00x</span>
+          </label>
+          <input id="rSpeed" type="range" min="0.5" max="2.5" step="0.1" value="1.0" />
+        </div>
+        <label class="check-row" for="tKarnal">
+          <span>Build IT park in Karnal</span>
+          <input id="tKarnal" type="checkbox" />
+        </label>
+        <label class="check-row" for="tRecession">
+          <span>Simulate economic recession</span>
+          <input id="tRecession" type="checkbox" />
+        </label>
+      </section>
+
+      <p class="note-sample" data-sample="true">Sample Prototype 0.1 population running live from the native Blood library. Compressed corridor coordinates are illustrative.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+const OCCS = ["Software Eng","Student","Farmer","Factory Worker","Shopkeeper","Driver","Doctor","Govt Officer"];
+const ACTS = ["Resting","Commuting to work","Working","Lunch break","Commuting home","Gym or leisure","Shopping","Weekend travel"];
+const ACT_COLORS = ["#64748b","#d97706","#38bdf8","#ea580c","#d97706","#22c55e","#ea580c","#ef4444"];
+
+const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cities = [];
+let lastData = null;
+let paused = false;
+let dt = 2.0;
+
+let zoom = 1.0;
+let panX = 0, panZ = 0;
+let dragging = false, lastMX = 0, lastMY = 0;
+
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.floor(r.width * dpr));
+  canvas.height = Math.max(1, Math.floor(r.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+function worldToScreen(x, z) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const scale = Math.min(w / 620, (h - 100) / 1780) * zoom;
+  const cx = w / 2 + panX;
+  const cy = h / 2 + panZ;
+  const midZ = 710;
+  return { sx: cx + x * scale, sy: cy - (z - midZ) * scale, scale };
+}
+
+canvas.addEventListener("mousedown", e => { dragging = true; lastMX = e.clientX; lastMY = e.clientY; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  panX += e.clientX - lastMX;
+  panZ += e.clientY - lastMY;
+  lastMX = e.clientX; lastMY = e.clientY;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom *= e.deltaY < 0 ? 1.12 : 0.89;
+  zoom = Math.max(0.6, Math.min(6.0, zoom));
+}, { passive: false });
+canvas.addEventListener("keydown", e => {
+  const step = 30;
+  if (e.key === "ArrowLeft") panX += step;
+  else if (e.key === "ArrowRight") panX -= step;
+  else if (e.key === "ArrowUp") panZ += step;
+  else if (e.key === "ArrowDown") panZ -= step;
+  else if (e.key === "+" || e.key === "=") zoom = Math.min(6.0, zoom * 1.15);
+  else if (e.key === "-") zoom = Math.max(0.6, zoom * 0.87);
+});
+
+function fmtInr(v) {
+  return "₹" + Math.round(v).toLocaleString("en-IN");
+}
+function fmtClock(day, min) {
+  const h = Math.floor(min / 60) % 24;
+  const m = Math.floor(min) % 60;
+  return `Day ${day}, ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+}
+function cityName(id) {
+  return cities[id] ? cities[id].name : ("City " + id);
+}
+
+// Explicit label offsets so Tricity (Mohali/Chandigarh/Panchkula) never overlaps
+const LABEL_OFFSETS = {
+  0: { dx: 14, dy: 4, align: "left" },
+  1: { dx: -14, dy: 4, align: "right" },
+  2: { dx: 14, dy: 4, align: "left" },
+  6: { dx: 18, dy: 4, align: "left" },
+  9: { dx: 0, dy: -22, align: "center" },
+  10: { dx: -16, dy: 12, align: "right" },
+  11: { dx: 16, dy: 12, align: "left" }
+};
+
+function draw() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = "rgba(40, 52, 68, 0.4)";
+  ctx.lineWidth = 1;
+  for (let z = 0; z <= 1500; z += 150) {
+    const a = worldToScreen(-320, z), b = worldToScreen(320, z);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+  }
+
+  const spine = [1, 0, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 9, 11];
+  if (cities.length >= 12) {
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.25)";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    spine.forEach((id, idx) => {
+      const p = worldToScreen(cities[id].x, cities[id].z);
+      if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.78)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  for (const c of cities) {
+    const p = worldToScreen(c.x, c.z);
+    const isKarnal = c.id === 6;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, (isKarnal ? 32 : 17) * Math.min(zoom, 1.8), 0, Math.PI * 2);
+    ctx.fillStyle = isKarnal ? "rgba(217, 119, 6, 0.11)" : "rgba(56, 189, 248, 0.05)";
+    ctx.fill();
+    ctx.strokeStyle = isKarnal ? "rgba(217, 119, 6, 0.75)" : "rgba(154, 168, 184, 0.28)";
+    ctx.lineWidth = isKarnal ? 1.8 : 1;
+    ctx.stroke();
+
+    const off = LABEL_OFFSETS[c.id] || {
+      dx: c.x >= 0 ? 14 : -14,
+      dy: 4,
+      align: c.x >= 0 ? "left" : "right"
+    };
+    ctx.fillStyle = isKarnal ? "#fbbf24" : "#e2e8f0";
+    ctx.font = (isKarnal ? "700 12px " : "600 11px ") + "Inter, ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = off.align;
+    ctx.fillText(isKarnal ? "Karnal (Prototype 0.1)" : c.name, p.sx + off.dx, p.sy + off.dy);
+  }
+
+  if (lastData && lastData.npcs) {
+    let arjunP = null;
+    for (let i = 0; i < lastData.npcs.length; i++) {
+      const n = lastData.npcs[i];
+      const p = worldToScreen(n[1], n[2]);
+      if (n[0] === 0) { arjunP = p; continue; }
+      ctx.fillStyle = ACT_COLORS[n[3]] || "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, n[6] ? 2.5 : 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (arjunP) {
+      ctx.beginPath();
+      ctx.arc(arjunP.sx, arjunP.sy, 7.5, 0, Math.PI * 2);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(arjunP.sx, arjunP.sy, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#facc15";
+      ctx.fill();
+    }
+  }
+
+  if (!reducedMotion || !lastData) {
+    requestAnimationFrame(draw);
+  }
+}
+
+async function sendPolicy() {
+  const fuel = document.getElementById("rFuel").value;
+  const prop = document.getElementById("rProp").value;
+  const speed = document.getElementById("rSpeed").value;
+  const it = document.getElementById("tKarnal").checked ? 1 : 0;
+  const rec = document.getElementById("tRecession").checked ? 1 : 0;
+  document.getElementById("vFuel").textContent = Number(fuel).toFixed(2) + "x";
+  document.getElementById("vProp").textContent = Number(prop).toFixed(2) + "x";
+  document.getElementById("vSpeed").textContent = Number(speed).toFixed(2) + "x";
+  await fetch(`/api/policy?fuel=${fuel}&prop=${prop}&speed=${speed}&karnalIt=${it}&recession=${rec}`);
+}
+
+["rFuel","rProp","rSpeed","tKarnal","tRecession"].forEach(id => {
+  document.getElementById(id).addEventListener("input", sendPolicy);
+});
+
+document.getElementById("btnPause").addEventListener("click", () => {
+  paused = !paused;
+  document.getElementById("btnPause").textContent = paused ? "Resume" : "Pause";
+  document.getElementById("statusTxt").textContent = paused ? "Paused" : "Running";
+  document.getElementById("statusDot").style.background = paused ? "#d97706" : "#22c55e";
+});
+
+document.querySelectorAll(".spd").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".spd").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
+    dt = parseFloat(btn.dataset.dt);
+  });
+});
+
+document.getElementById("btnReset").addEventListener("click", async () => {
+  await fetch("/api/reset");
+  await sendPolicy();
+});
+
+async function poll() {
+  try {
+    const res = await fetch(`/api/tick?dt=${paused ? 0 : dt}&advance=${paused ? 0 : 1}`);
+    const d = await res.json();
+    lastData = d;
+    document.getElementById("clock").textContent = fmtClock(d.day, d.minute);
+    document.getElementById("tickInfo").textContent = `Tick ${d.tickMs.toFixed(3)} ms (ABI v${d.abi})`;
+    document.getElementById("sPop").textContent = d.summary.count.toLocaleString();
+    document.getElementById("sCom").textContent = d.summary.commuting.toLocaleString();
+    document.getElementById("sEmp").textContent = d.summary.employed.toLocaleString();
+    document.getElementById("sCar").textContent = d.summary.cars.toLocaleString();
+    document.getElementById("sKRes").textContent = d.summary.karnalRes.toLocaleString();
+    document.getElementById("sKWork").textContent = d.summary.karnalWork.toLocaleString();
+    document.getElementById("sHappy").textContent = d.summary.avgHappy.toFixed(1) + "%";
+    document.getElementById("sBank").textContent = fmtInr(d.summary.avgBank);
+
+    const a = d.arjun;
+    document.getElementById("aRoute").textContent = `${cityName(a.home)} to ${cityName(a.work)}`;
+    document.getElementById("aRole").textContent = `${OCCS[a.occ]}, ${a.age}`;
+    document.getElementById("aAct").textContent = ACTS[a.act] || "—";
+    document.getElementById("aSal").textContent = fmtInr(a.sal);
+    document.getElementById("aBank").textContent = fmtInr(a.bank);
+    document.getElementById("aRent").textContent = fmtInr(a.rent);
+    document.getElementById("aHappy").textContent = a.happy.toFixed(1) + "%";
+    const pct = Math.max(0, Math.min(100, a.happy));
+    document.getElementById("barHappy").style.width = pct + "%";
+    document.getElementById("barHappyWrap").setAttribute("aria-valuenow", Math.round(pct));
+    if (reducedMotion) draw();
+  } catch (e) {}
+  setTimeout(poll, 180);
+}
+
+(async function boot() {
+  cities = await (await fetch("/api/cities")).json();
+  draw();
+  poll();
+})();
+</script>
+</body>
+</html>

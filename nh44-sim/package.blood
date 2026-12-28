@@ -1,0 +1,7 @@
+Package {
+    name: "nh44_sim"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: ["nh44_*"]
+    }
+}

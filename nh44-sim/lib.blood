@@ -1,0 +1,511 @@
+namespace nh44_sim
+
+// City IDs along the compressed Delhi-Chandigarh NH-44 corridor
+pub const CITY_DELHI: u32 = 0
+pub const CITY_GURUGRAM: u32 = 1
+pub const CITY_NOIDA: u32 = 2
+pub const CITY_SONIPAT: u32 = 3
+pub const CITY_MURTHAL: u32 = 4
+pub const CITY_PANIPAT: u32 = 5
+pub const CITY_KARNAL: u32 = 6
+pub const CITY_KURUKSHETRA: u32 = 7
+pub const CITY_AMBALA: u32 = 8
+pub const CITY_CHANDIGARH: u32 = 9
+pub const CITY_MOHALI: u32 = 10
+pub const CITY_PANCHKULA: u32 = 11
+pub const CITY_COUNT: u32 = 12
+
+// Occupation IDs
+pub const OCC_SOFTWARE_ENG: u32 = 0
+pub const OCC_STUDENT: u32 = 1
+pub const OCC_FARMER: u32 = 2
+pub const OCC_FACTORY_WORKER: u32 = 3
+pub const OCC_SHOPKEEPER: u32 = 4
+pub const OCC_DRIVER: u32 = 5
+pub const OCC_DOCTOR: u32 = 6
+pub const OCC_GOVT_OFFICER: u32 = 7
+
+// Daily Activity IDs
+pub const ACT_SLEEPING: u32 = 0
+pub const ACT_COMMUTING_TO_WORK: u32 = 1
+pub const ACT_WORKING: u32 = 2
+pub const ACT_LUNCH_BREAK: u32 = 3
+pub const ACT_COMMUTING_HOME: u32 = 4
+pub const ACT_GYM_LEISURE: u32 = 5
+pub const ACT_SHOPPING: u32 = 6
+pub const ACT_WEEKEND_TRAVEL: u32 = 7
+
+// Long-term Goal IDs
+pub const GOAL_BUY_CAR: u32 = 0
+pub const GOAL_PROMOTION: u32 = 1
+pub const GOAL_BUY_PLOT_KARNAL: u32 = 2
+pub const GOAL_START_BUSINESS: u32 = 3
+pub const GOAL_SAVE_FOR_FAMILY: u32 = 4
+
+@repr(C) @derive(Copy)
+pub struct NpcState {
+    id: u32
+    age: u32
+    home_city: u32
+    work_city: u32
+    occupation: u32
+    activity: u32
+    employed: u32
+    owns_car: u32
+    goal: u32
+    reserved: u32
+    monthly_salary_inr: i64
+    bank_balance_inr: i64
+    monthly_rent_inr: i64
+    happiness: f32
+    energy: f32
+    hunger: f32
+    pos_x: f32
+    pos_z: f32
+    target_x: f32
+    target_z: f32
+    speed_mps: f32
+}
+
+@repr(C) @derive(Copy)
+pub struct PolicyState {
+    fuel_price_mult: f32
+    property_price_mult: f32
+    expressway_speed_mult: f32
+    karnal_it_park: u32
+    recession_active: u32
+    reserved: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct WorldSummary {
+    minute_of_day: u32
+    day: u32
+    npc_count: u32
+    employed_count: u32
+    commuting_count: u32
+    car_owners: u32
+    karnal_residents: u32
+    karnal_workers: u32
+    avg_happiness: f32
+    reserved: f32
+    avg_bank_balance_inr: i64
+}
+
+@repr(C) @derive(Copy)
+pub struct Vec2 {
+    x: f32
+    z: f32
+}
+
+pub fn city_coord(city_id: u32) -> Vec2 {
+    match city_id {
+        0 => Vec2 { x: 0.0, z: 0.0 },
+        1 => Vec2 { x: -180.0, z: -90.0 },
+        2 => Vec2 { x: 180.0, z: -60.0 },
+        3 => Vec2 { x: -30.0, z: 240.0 },
+        4 => Vec2 { x: 10.0, z: 320.0 },
+        5 => Vec2 { x: -20.0, z: 540.0 },
+        6 => Vec2 { x: 0.0, z: 760.0 },
+        7 => Vec2 { x: -25.0, z: 980.0 },
+        8 => Vec2 { x: 15.0, z: 1220.0 },
+        9 => Vec2 { x: 0.0, z: 1480.0 },
+        10 => Vec2 { x: -90.0, z: 1450.0 },
+        11 => Vec2 { x: 95.0, z: 1465.0 },
+        _ => Vec2 { x: 0.0, z: 760.0 },
+    }
+}
+
+@overflow(wrap)
+priv fn rng_next(state: u64) -> u64 {
+    let x = state
+    x = x ^ (x << 13)
+    x = x ^ (x >> 7)
+    x = x ^ (x << 17)
+    x
+}
+
+priv fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
+    if v < lo {
+        lo
+    } else if v > hi {
+        hi
+    } else {
+        v
+    }
+}
+
+priv fn abs_f32(v: f32) -> f32 {
+    if v < 0.0 { -v } else { v }
+}
+
+priv fn base_salary_for_occ(occ: u32) -> i64 {
+    match occ {
+        0 => 65000,
+        1 => 8000,
+        2 => 32000,
+        3 => 22000,
+        4 => 38000,
+        5 => 26000,
+        6 => 95000,
+        7 => 58000,
+        _ => 25000,
+    }
+}
+
+priv fn base_rent_for_city(city: u32) -> i64 {
+    match city {
+        0 => 18000,
+        1 => 22000,
+        2 => 16000,
+        3 => 9000,
+        4 => 8500,
+        5 => 8500,
+        6 => 9500,
+        7 => 8000,
+        8 => 9000,
+        9 => 17000,
+        10 => 14000,
+        11 => 13500,
+        _ => 10000,
+    }
+}
+
+priv fn make_arjun(id: u32) -> NpcState {
+    let home = city_coord(CITY_MOHALI)
+    NpcState {
+        id: id,
+        age: 27,
+        home_city: CITY_MOHALI,
+        work_city: CITY_CHANDIGARH,
+        occupation: OCC_SOFTWARE_ENG,
+        activity: ACT_SLEEPING,
+        employed: 1,
+        owns_car: 0,
+        goal: GOAL_BUY_PLOT_KARNAL,
+        reserved: 0,
+        monthly_salary_inr: 65000,
+        bank_balance_inr: 284500,
+        monthly_rent_inr: 14000,
+        happiness: 76.0,
+        energy: 92.0,
+        hunger: 18.0,
+        pos_x: home.x,
+        pos_z: home.z,
+        target_x: home.x,
+        target_z: home.z,
+        speed_mps: 0.0,
+    }
+}
+
+priv fn choose_activity(minute_of_day: u32, id: u32) -> u32 {
+    let offset = id % 45
+    let m = if minute_of_day >= offset { minute_of_day - offset } else { minute_of_day }
+    if m < 420 {
+        ACT_SLEEPING
+    } else if m < 540 {
+        ACT_COMMUTING_TO_WORK
+    } else if m < 780 {
+        ACT_WORKING
+    } else if m < 840 {
+        ACT_LUNCH_BREAK
+    } else if m < 1080 {
+        ACT_WORKING
+    } else if m < 1140 {
+        ACT_COMMUTING_HOME
+    } else if m < 1260 {
+        ACT_GYM_LEISURE
+    } else if m < 1320 {
+        ACT_SHOPPING
+    } else {
+        ACT_SLEEPING
+    }
+}
+
+priv fn move_toward(pos: f32, target: f32, max_step: f32) -> f32 {
+    let diff = target - pos
+    if abs_f32(diff) <= max_step {
+        target
+    } else if diff > 0.0 {
+        pos + max_step
+    } else {
+        pos - max_step
+    }
+}
+
+@export("nh44_abi_version")
+pub fn nh44_abi_version() -> u32 {
+    1
+}
+
+@export("nh44_city_coord_x")
+pub fn nh44_city_coord_x(city_id: u32) -> f32 {
+    city_coord(city_id).x
+}
+
+@export("nh44_city_coord_z")
+pub fn nh44_city_coord_z(city_id: u32) -> f32 {
+    city_coord(city_id).z
+}
+
+@export("nh44_default_policy")
+pub fn nh44_default_policy(mut out: PolicyState) {
+    out.fuel_price_mult = 1.0
+    out.property_price_mult = 1.0
+    out.expressway_speed_mult = 1.0
+    out.karnal_it_park = 0
+    out.recession_active = 0
+    out.reserved = 0
+}
+
+@export("nh44_arjun_demo")
+pub fn nh44_arjun_demo(mut out: NpcState) {
+    let a = make_arjun(0)
+    out = a
+}
+
+@export("nh44_init_npcs")
+pub fn nh44_init_npcs(mut npcs: [NpcState], seed: u64) -> u32 {
+    let count = npcs.len()
+    let s = if seed == 0 { 0x4E483434_C0FFEE01 } else { seed }
+    for i in 0..count {
+        if i == 0 {
+            npcs[0] = make_arjun(0)
+            continue
+        }
+        s = rng_next(s)
+        let r1 = s
+        s = rng_next(s)
+        let r2 = s
+        s = rng_next(s)
+        let r3 = s
+        s = rng_next(s)
+        let r4 = s
+
+        // Bias ~35% of Prototype 0.1 population toward Karnal so Prototype 0.1 feels grounded there
+        let home_city = if (r1 % 100) < 35 {
+            CITY_KARNAL
+        } else {
+            (r1 % 12).to_u32()
+        }
+        let work_city = if (r2 % 100) < 55 {
+            home_city
+        } else {
+            ((home_city + 1 + (r2 % 3).to_u32()) % CITY_COUNT)
+        }
+        let occ = (r3 % 8).to_u32()
+        let base_sal = base_salary_for_occ(occ)
+        let sal_jitter = ((r4 % 40).to_i64() - 15) * 500
+        let salary = if base_sal + sal_jitter < 6000 { 6000 } else { base_sal + sal_jitter }
+        let rent = base_rent_for_city(home_city)
+        let base_home = city_coord(home_city)
+        let off_x = ((r2 % 60).to_f32() - 30.0) * 1.5
+        let off_z = ((r3 % 60).to_f32() - 30.0) * 1.5
+        let balance = salary * (1 + (r4 % 8).to_i64())
+        let owns_car = if salary >= 45000 && (r1 % 3) != 0 { 1 } else { 0 }
+
+        npcs[i] = NpcState {
+            id: i.to_u32(),
+            age: 19 + (r1 % 42).to_u32(),
+            home_city: home_city,
+            work_city: work_city,
+            occupation: occ,
+            activity: ACT_SLEEPING,
+            employed: if (r2 % 100) < 92 { 1 } else { 0 },
+            owns_car: owns_car,
+            goal: (r3 % 5).to_u32(),
+            reserved: 0,
+            monthly_salary_inr: salary,
+            bank_balance_inr: balance,
+            monthly_rent_inr: rent,
+            happiness: 62.0 + (r4 % 28).to_f32(),
+            energy: 75.0 + (r1 % 25).to_f32(),
+            hunger: 10.0 + (r2 % 25).to_f32(),
+            pos_x: base_home.x + off_x,
+            pos_z: base_home.z + off_z,
+            target_x: base_home.x + off_x,
+            target_z: base_home.z + off_z,
+            speed_mps: 0.0,
+        }
+    }
+    count.to_u32()
+}
+
+@export("nh44_step_npcs")
+pub fn nh44_step_npcs(
+    mut npcs: [NpcState],
+    policy: PolicyState,
+    day: u32,
+    minute_of_day: u32,
+    dt_minutes: f32,
+) -> WorldSummary {
+    let count = npcs.len()
+    let fuel_m = clamp_f32(policy.fuel_price_mult, 0.5, 4.0)
+    let prop_m = clamp_f32(policy.property_price_mult, 0.5, 4.0)
+    let speed_m = clamp_f32(policy.expressway_speed_mult, 0.4, 3.0)
+    let dt = clamp_f32(dt_minutes, 0.0, 120.0)
+
+    let employed_count: u32 = 0
+    let commuting_count: u32 = 0
+    let car_owners: u32 = 0
+    let karnal_residents: u32 = 0
+    let karnal_workers: u32 = 0
+    let happiness_sum: f32 = 0.0
+    let bank_sum: i64 = 0
+
+    for i in 0..count {
+        let n = npcs[i]
+
+        // AI Lab: Karnal IT Park creates local tech employment & pulls commuters
+        if policy.karnal_it_park != 0 && n.occupation == OCC_SOFTWARE_ENG {
+            if n.employed == 0 {
+                n.employed = 1
+            }
+            if (n.id % 3) == 0 {
+                n.work_city = CITY_KARNAL
+            }
+        }
+
+        // AI Lab: Recession pressures happiness and reduces hiring
+        if policy.recession_active != 0 && (n.id % 10) == 0 && minute_of_day == 0 {
+            n.employed = 0
+        }
+
+        let act = choose_activity(minute_of_day, n.id)
+        n.activity = act
+
+        let home = city_coord(n.home_city)
+        let work = city_coord(n.work_city)
+        let jitter_x = ((n.id % 17).to_f32() - 8.0) * 3.0
+        let jitter_z = ((n.id % 13).to_f32() - 6.0) * 3.0
+
+        if act == ACT_COMMUTING_TO_WORK || act == ACT_WORKING || act == ACT_LUNCH_BREAK {
+            n.target_x = work.x + jitter_x
+            n.target_z = work.z + jitter_z
+        } else if act == ACT_SHOPPING {
+            n.target_x = home.x + 18.0
+            n.target_z = home.z + 12.0
+        } else if act == ACT_GYM_LEISURE {
+            n.target_x = home.x - 16.0
+            n.target_z = home.z + 10.0
+        } else {
+            n.target_x = home.x + jitter_x
+            n.target_z = home.z + jitter_z
+        }
+
+        let base_speed = if n.owns_car != 0 { 16.0 } else { 9.0 }
+        let speed = base_speed * speed_m
+        let max_step = speed * dt * 0.6
+        let prev_x = n.pos_x
+        let prev_z = n.pos_z
+        n.pos_x = move_toward(n.pos_x, n.target_x, max_step)
+        n.pos_z = move_toward(n.pos_z, n.target_z, max_step)
+        let moved = abs_f32(n.pos_x - prev_x) + abs_f32(n.pos_z - prev_z)
+        n.speed_mps = if dt > 0.0 && moved > 0.01 { speed } else { 0.0 }
+
+        // Needs dynamics
+        if act == ACT_SLEEPING {
+            n.energy = clamp_f32(n.energy + 0.25 * dt, 0.0, 100.0)
+            n.hunger = clamp_f32(n.hunger + 0.05 * dt, 0.0, 100.0)
+        } else if act == ACT_LUNCH_BREAK {
+            n.hunger = clamp_f32(n.hunger - 1.2 * dt, 0.0, 100.0)
+            n.happiness = clamp_f32(n.happiness + 0.08 * dt, 0.0, 100.0)
+        } else if act == ACT_WORKING {
+            n.energy = clamp_f32(n.energy - 0.08 * dt, 0.0, 100.0)
+            n.hunger = clamp_f32(n.hunger + 0.12 * dt, 0.0, 100.0)
+        } else if act == ACT_GYM_LEISURE {
+            n.happiness = clamp_f32(n.happiness + 0.15 * dt, 0.0, 100.0)
+            n.energy = clamp_f32(n.energy - 0.10 * dt, 0.0, 100.0)
+        }
+
+        // Daily economic pressure on happiness from fuel & housing costs
+        let h_delta: f32 = 0.0
+        if n.employed == 0 {
+            h_delta -= 0.04 * dt
+        }
+        if fuel_m > 1.2 && n.home_city != n.work_city {
+            h_delta -= (fuel_m - 1.0) * 0.03 * dt
+        }
+        if prop_m > 1.3 {
+            h_delta -= (prop_m - 1.0) * 0.02 * dt
+        }
+        if policy.recession_active != 0 {
+            h_delta -= 0.03 * dt
+        }
+        n.happiness = clamp_f32(n.happiness + h_delta, 5.0, 100.0)
+
+        // Daily financial settlement (triggered when stepping across midnight)
+        if minute_of_day == 0 && dt > 0.0 {
+            let daily_wage = if n.employed != 0 { n.monthly_salary_inr / 30 } else { 0 }
+            let daily_rent = (n.monthly_rent_inr.to_f32() * prop_m / 30.0).to_i64()
+            let daily_commute = if n.home_city != n.work_city {
+                (180.0 * fuel_m).to_i64()
+            } else {
+                (45.0 * fuel_m).to_i64()
+            }
+            n.bank_balance_inr = n.bank_balance_inr + daily_wage - daily_rent - daily_commute
+            if n.owns_car == 0 && n.bank_balance_inr >= 650000 {
+                n.owns_car = 1
+                n.bank_balance_inr = n.bank_balance_inr - 450000
+                n.happiness = clamp_f32(n.happiness + 12.0, 0.0, 100.0)
+            }
+        }
+
+        if n.employed != 0 { employed_count += 1 }
+        if n.speed_mps > 0.1 { commuting_count += 1 }
+        if n.owns_car != 0 { car_owners += 1 }
+        if n.home_city == CITY_KARNAL { karnal_residents += 1 }
+        if n.work_city == CITY_KARNAL { karnal_workers += 1 }
+        happiness_sum += n.happiness
+        bank_sum += n.bank_balance_inr
+
+        npcs[i] = n
+    }
+
+    let denom = if count > 0 { count.to_f32() } else { 1.0 }
+    let avg_bank = if count > 0 { bank_sum / count.to_i64() } else { 0 }
+
+    WorldSummary {
+        minute_of_day: minute_of_day,
+        day: day,
+        npc_count: count.to_u32(),
+        employed_count: employed_count,
+        commuting_count: commuting_count,
+        car_owners: car_owners,
+        karnal_residents: karnal_residents,
+        karnal_workers: karnal_workers,
+        avg_happiness: happiness_sum / denom,
+        reserved: 0.0,
+        avg_bank_balance_inr: avg_bank,
+    }
+}
+
+test "arjun matches spec" {
+    let a = make_arjun(0)
+    assert a.age == 27
+    assert a.home_city == CITY_MOHALI
+    assert a.monthly_salary_inr == 65000
+    assert a.bank_balance_inr == 284500
+    assert a.monthly_rent_inr == 14000
+    assert a.happiness == 76.0
+}
+
+test "init and step 100 npcs" {
+    let npcs = Vec.filled<NpcState>(100, make_arjun(0))
+    let n = nh44_init_npcs(mut npcs, 42)
+    assert n == 100
+    assert npcs[0].monthly_salary_inr == 65000
+
+    let policy = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 1,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let summary = nh44_step_npcs(mut npcs, policy, 1, 510, 15.0)
+    assert summary.npc_count == 100
+    assert summary.karnal_residents > 0
+    assert summary.avg_happiness > 0.0
+}

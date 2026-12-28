@@ -1,0 +1,293 @@
+namespace nh44_sim
+
+// Compact MLP topology: 64 -> 64 (ReLU) -> 32 (ReLU) -> 24 (logits)
+pub const NN_IN: u64 = 64
+pub const NN_H1: u64 = 64
+pub const NN_H2: u64 = 32
+pub const NN_OUT: u64 = 24
+
+pub const NN_W1_OFFSET: u64 = 0
+pub const NN_B1_OFFSET: u64 = 4096 // 64 * 64
+pub const NN_W2_OFFSET: u64 = 4160 // 4096 + 64
+pub const NN_B2_OFFSET: u64 = 6208 // 4160 + 64 * 32
+pub const NN_W3_OFFSET: u64 = 6240 // 6208 + 32
+pub const NN_B3_OFFSET: u64 = 7008 // 6240 + 32 * 24
+pub const NN_TOTAL_PARAMS: u64 = 7032 // 7008 + 24
+
+// Action IDs (24 high-level actions)
+pub const NN_ACT_IDLE: u32 = 0
+pub const NN_ACT_WALK: u32 = 1
+pub const NN_ACT_WORK: u32 = 2
+pub const NN_ACT_REST: u32 = 3
+pub const NN_ACT_EAT: u32 = 4
+pub const NN_ACT_SHOP: u32 = 5
+pub const NN_ACT_GREET: u32 = 6
+pub const NN_ACT_CONVERSE: u32 = 7
+pub const NN_ACT_ASSIST: u32 = 8
+pub const NN_ACT_AVOID: u32 = 9
+pub const NN_ACT_FOLLOW: u32 = 10
+pub const NN_ACT_REPORT: u32 = 11
+pub const NN_ACT_INVESTIGATE: u32 = 12
+pub const NN_ACT_FLEE: u32 = 13
+pub const NN_ACT_HIDE: u32 = 14
+pub const NN_ACT_DEFEND: u32 = 15
+pub const NN_ACT_ATTACK: u32 = 16
+pub const NN_ACT_SURRENDER: u32 = 17
+pub const NN_ACT_OBSERVE_ANOMALY: u32 = 18
+pub const NN_ACT_APPROACH_STRUCTURE: u32 = 19
+pub const NN_ACT_RETREAT_MAGIC: u32 = 20
+pub const NN_ACT_SEEK_PROTECTION: u32 = 21
+pub const NN_ACT_USE_ABILITY: u32 = 22
+pub const NN_ACT_EXPLORE_DUNGEON: u32 = 23
+
+// Neural Level of Detail (NLOD) distance thresholds in meters
+pub const NLOD_0_MAX_M: f32 = 25.0   // 10 Hz full MLP
+pub const NLOD_1_MAX_M: f32 = 100.0  // 2 Hz full MLP
+pub const NLOD_2_MAX_M: f32 = 300.0  // 0.5 Hz utility rules
+
+priv fn relu(x: f32) -> f32 {
+    if x > 0.0 { x } else { 0.0 }
+}
+
+priv fn exp_approx(x: f32) -> f32 {
+    // Fast bounded exp approximation for softmax logits (no external libm call needed)
+    let c = if x < -12.0 { -12.0 } else if x > 12.0 { 12.0 } else { x }
+    let t = 1.0 + c / 16.0
+    let t2 = t * t
+    let t4 = t2 * t2
+    let t8 = t4 * t4
+    t8 * t8
+}
+
+priv fn set_w1(mut w: [f32], in_idx: u64, h1_idx: u64, val: f32) {
+    w[NN_W1_OFFSET + h1_idx * NN_IN + in_idx] = val
+}
+
+priv fn set_w2(mut w: [f32], h1_idx: u64, h2_idx: u64, val: f32) {
+    w[NN_W2_OFFSET + h2_idx * NN_H1 + h1_idx] = val
+}
+
+priv fn set_w3(mut w: [f32], h2_idx: u64, out_idx: u64, val: f32) {
+    w[NN_W3_OFFSET + out_idx * NN_H2 + h2_idx] = val
+}
+
+@export("nh44_neural_param_count")
+pub fn nh44_neural_param_count() -> u32 {
+    NN_TOTAL_PARAMS.to_u32()
+}
+
+@export("nh44_nlod_tier")
+pub fn nh44_nlod_tier(distance_m: f32, is_important: u32) -> u32 {
+    // Combat, quests, conversations, and supernatural events override distance NLOD
+    if is_important != 0 {
+        0
+    } else if distance_m <= NLOD_0_MAX_M {
+        0
+    } else if distance_m <= NLOD_1_MAX_M {
+        1
+    } else if distance_m <= NLOD_2_MAX_M {
+        2
+    } else {
+        3
+    }
+}
+
+/// Seeds interpretable baseline weights (not yet PyTorch-trained) so the 64-64-32-24 MLP
+/// produces realistic personality-driven reactions immediately in Prototype 0.1 and the AI Lab.
+@export("nh44_neural_init_baseline_weights")
+pub fn nh44_neural_init_baseline_weights(mut weights: [f32]) -> u32 {
+    if weights.len() < NN_TOTAL_PARAMS {
+        return 0
+    }
+    for i in 0..NN_TOTAL_PARAMS {
+        weights[i] = 0.0
+    }
+
+    // Wire key input features through hidden layer 1 (semantic feature pass-through units)
+    // Input indices:
+    //  0: hunger, 1: fatigue, 2: health
+    //  8: fear, 9: anger, 10: happiness, 11: curiosity
+    //  16: aggression, 17: empathy, 18: courage, 19: social_trust
+    //  24: threat, 25: crowd_density, 26: anomaly_proximity
+    //  44: financial_pressure
+    //  50: magic_energy, 51: corruption
+    //  58: goal_urgency
+    set_w1(mut weights, 0, 0, 1.0)    // hunger
+    set_w1(mut weights, 1, 1, 1.0)    // fatigue
+    set_w1(mut weights, 8, 2, 1.0)    // fear
+    set_w1(mut weights, 11, 3, 1.0)   // curiosity
+    set_w1(mut weights, 16, 4, 1.0)   // aggression
+    set_w1(mut weights, 17, 5, 1.0)   // empathy
+    set_w1(mut weights, 18, 6, 1.0)   // courage
+    set_w1(mut weights, 19, 7, 1.0)   // social_trust
+    set_w1(mut weights, 24, 8, 1.0)   // threat
+    set_w1(mut weights, 50, 9, 1.0)   // magic_energy
+    set_w1(mut weights, 51, 10, 1.0)  // corruption
+    set_w1(mut weights, 44, 11, 1.0)  // financial_pressure
+    set_w1(mut weights, 58, 12, 1.0)  // goal_urgency
+
+    // Hidden layer 2 combines personality + perception into latent behavioral drives
+    set_w2(mut weights, 0, 0, 1.5)    // drive: eat
+    set_w2(mut weights, 1, 1, 1.5)    // drive: rest
+    set_w2(mut weights, 11, 2, 1.4)   // drive: work/earn
+    set_w2(mut weights, 12, 2, 0.6)
+    set_w2(mut weights, 5, 3, 1.0)    // drive: social assist
+    set_w2(mut weights, 7, 3, 1.1)
+    set_w2(mut weights, 8, 4, 1.8)    // drive: flee (threat + fear - courage)
+    set_w2(mut weights, 2, 4, 1.2)
+    set_w2(mut weights, 6, 4, -1.5)
+    set_w2(mut weights, 3, 5, 1.5)    // drive: investigate / observe (curiosity + magic)
+    set_w2(mut weights, 9, 5, 0.9)
+    set_w2(mut weights, 8, 5, -0.5)
+    set_w2(mut weights, 6, 6, 1.3)    // drive: defend (courage + threat)
+    set_w2(mut weights, 8, 6, 0.9)
+    set_w2(mut weights, 4, 7, 1.4)    // drive: attack (aggression + threat)
+    set_w2(mut weights, 8, 7, 0.5)
+    set_w2(mut weights, 9, 8, 1.3)    // drive: supernatural retreat (magic + corruption - courage)
+    set_w2(mut weights, 10, 8, 1.2)
+    set_w2(mut weights, 6, 8, -0.9)
+    set_w2(mut weights, 3, 9, 1.2)    // drive: approach/explore (curiosity + courage + magic)
+    set_w2(mut weights, 6, 9, 0.8)
+    set_w2(mut weights, 9, 9, 1.1)
+
+    // Output layer (24 action logits)
+    set_w3(mut weights, 0, 4, 2.2)    // Eat
+    set_w3(mut weights, 1, 3, 2.1)    // Rest
+    set_w3(mut weights, 2, 2, 1.9)    // Work
+    set_w3(mut weights, 2, 5, 0.7)    // Shop
+    set_w3(mut weights, 3, 8, 1.8)    // Assist
+    set_w3(mut weights, 3, 6, 1.1)    // Greet
+    set_w3(mut weights, 3, 11, 0.9)   // Report
+    set_w3(mut weights, 4, 13, 2.4)   // Flee
+    set_w3(mut weights, 4, 14, 1.3)   // Hide
+    set_w3(mut weights, 4, 21, 1.2)   // SeekProtection
+    set_w3(mut weights, 5, 12, 1.9)   // Investigate
+    set_w3(mut weights, 5, 18, 2.1)   // ObserveAnomaly
+    set_w3(mut weights, 6, 15, 2.0)   // Defend
+    set_w3(mut weights, 7, 16, 1.9)   // Attack
+    set_w3(mut weights, 8, 20, 2.0)   // RetreatFromMagic
+    set_w3(mut weights, 9, 19, 1.8)   // ApproachStructure
+    set_w3(mut weights, 9, 23, 1.4)   // ExploreDungeon
+
+    // Gentle default bias toward Idle / Walk when nothing urgent fires
+    weights[NN_B3_OFFSET + 0] = 0.25
+    weights[NN_B3_OFFSET + 1] = 0.15
+
+    NN_TOTAL_PARAMS.to_u32()
+}
+
+/// Runs one forward pass of the 64-64-32-24 MLP and returns the argmax action ID (0..23).
+/// Writes hidden activations h1 (64), h2 (32), raw logits (24), and softmax probabilities (24)
+/// so the AI Laboratory can inspect internal neural state and action preferences.
+@export("nh44_neural_infer_single")
+pub fn nh44_neural_infer_single(
+    features: [f32],
+    weights: [f32],
+    mut out_h1: [f32],
+    mut out_h2: [f32],
+    mut out_logits: [f32],
+    mut out_probs: [f32],
+) -> u32 {
+    if features.len() < NN_IN || weights.len() < NN_TOTAL_PARAMS {
+        return NN_ACT_IDLE
+    }
+    if out_h1.len() < NN_H1 || out_h2.len() < NN_H2 || out_logits.len() < NN_OUT || out_probs.len() < NN_OUT {
+        return NN_ACT_IDLE
+    }
+
+    // Layer 1: 64 -> 64 (ReLU)
+    for j in 0..NN_H1 {
+        let sum: f32 = weights[NN_B1_OFFSET + j]
+        let row = NN_W1_OFFSET + j * NN_IN
+        for i in 0..NN_IN {
+            sum += weights[row + i] * features[i]
+        }
+        out_h1[j] = relu(sum)
+    }
+
+    // Layer 2: 64 -> 32 (ReLU)
+    for j in 0..NN_H2 {
+        let sum: f32 = weights[NN_B2_OFFSET + j]
+        let row = NN_W2_OFFSET + j * NN_H1
+        for i in 0..NN_H1 {
+            sum += weights[row + i] * out_h1[i]
+        }
+        out_h2[j] = relu(sum)
+    }
+
+    // Output layer: 32 -> 24 logits
+    let max_logit: f32 = -10000.0
+    let best_idx: u32 = 0
+    for j in 0..NN_OUT {
+        let sum: f32 = weights[NN_B3_OFFSET + j]
+        let row = NN_W3_OFFSET + j * NN_H2
+        for i in 0..NN_H2 {
+            sum += weights[row + i] * out_h2[i]
+        }
+        out_logits[j] = sum
+        if j == 0 || sum > max_logit {
+            max_logit = sum
+            best_idx = j.to_u32()
+        }
+    }
+
+    // Numerically stable softmax
+    let exp_sum: f32 = 0.0
+    for j in 0..NN_OUT {
+        let e = exp_approx(out_logits[j] - max_logit)
+        out_probs[j] = e
+        exp_sum += e
+    }
+    let inv_sum = if exp_sum > 0.0 { 1.0 / exp_sum } else { 0.0 }
+    for j in 0..NN_OUT {
+        out_probs[j] = out_probs[j] * inv_sum
+    }
+
+    best_idx
+}
+
+test "neural param count matches 7032" {
+    assert nh44_neural_param_count() == 7032
+}
+
+test "nlod tiers respect importance override" {
+    assert nh44_nlod_tier(10.0, 0) == 0
+    assert nh44_nlod_tier(60.0, 0) == 1
+    assert nh44_nlod_tier(200.0, 0) == 2
+    assert nh44_nlod_tier(500.0, 0) == 3
+    assert nh44_nlod_tier(500.0, 1) == 0
+}
+
+test "neural mlp reacts to threat vs curiosity" {
+    let weights = Vec.filled<f32>(NN_TOTAL_PARAMS, 0.0)
+    let ok = nh44_neural_init_baseline_weights(mut weights)
+    assert ok == 7032
+
+    let h1 = Vec.filled<f32>(NN_H1, 0.0)
+    let h2 = Vec.filled<f32>(NN_H2, 0.0)
+    let logits = Vec.filled<f32>(NN_OUT, 0.0)
+    let probs = Vec.filled<f32>(NN_OUT, 0.0)
+
+    // Scenario A: High threat + high fear + low courage -> Flee (13)
+    let f_flee = Vec.filled<f32>(NN_IN, 0.0)
+    f_flee[8] = 0.9
+    f_flee[18] = 0.1
+    f_flee[24] = 0.95
+    let act_a = nh44_neural_infer_single(f_flee, weights, mut h1, mut h2, mut logits, mut probs)
+    assert act_a == NN_ACT_FLEE
+
+    // Softmax sums close to 1.0
+    let psum: f32 = 0.0
+    for i in 0..NN_OUT {
+        psum += probs[i]
+    }
+    assert psum > 0.99 && psum < 1.01
+
+    // Scenario B: High curiosity + active magical anomaly + low threat -> ObserveAnomaly (18)
+    let f_obs = Vec.filled<f32>(NN_IN, 0.0)
+    f_obs[11] = 0.95
+    f_obs[24] = 0.05
+    f_obs[50] = 0.85
+    let act_b = nh44_neural_infer_single(f_obs, weights, mut h1, mut h2, mut logits, mut probs)
+    assert act_b == NN_ACT_OBSERVE_ANOMALY
+}

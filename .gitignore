@@ -1,0 +1,57 @@
+# Unity generated folders
+NH44/[Ll]ibrary/
+NH44/[Tt]emp/
+NH44/[Oo]bj/
+NH44/[Bb]uild/
+NH44/[Bb]uilds/
+NH44/[Ll]ogs/
+NH44/[Uu]ser[Ss]ettings/
+NH44/[Mm]emoryCaptures/
+NH44/[Rr]ecordings/
+NH44/ExportedObj/
+NH44/.consulo/
+NH44/*.csproj
+NH44/*.unityproj
+NH44/*.sln
+NH44/*.suo
+NH44/*.tmp
+NH44/*.user
+NH44/*.userprefs
+NH44/*.pidb
+NH44/*.booproj
+NH44/*.svd
+NH44/*.pdb
+NH44/*.mdb
+NH44/*.opendb
+NH44/*.VC.db
+NH44/*.pidb.meta
+NH44/*.pdb.meta
+NH44/*.mdb.meta
+NH44/Assets/AssetStoreTools*
+NH44/Assets/Plugins/Editor/JetBrains*
+NH44/sysinfo.txt
+NH44/crashlytics-build.properties
+
+# Blood build artifacts & local stores
+nh44-sim/dist/
+nh44-sim/target/
+nh44-sim/.blood/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+
+# Copied local agent skill packs (not part of the game source)
+antislopui/
+craft-anything/
+frontend-design/
+ponytail/
+ponytail-audit/
+ponytail-debt/
+ponytail-gain/
+ponytail-help/
+ponytail-review/
+ponytail-task-to-pr/
