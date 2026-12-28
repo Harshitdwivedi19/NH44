@@ -77,5 +77,11 @@ powershell -ExecutionPolicy Bypass -File live-preview\server.ps1 -Port 4444 -Npc
 ```
 Open `http://localhost:4444/` in your browser. Both hosts auto-pick up `training/nh44_mlp_weights.bin` and Blood's `nh44_extract_npc_features` once rebuilt.
 
-### 4. Unity Project
-Open `NH44/` in Unity Hub using **Unity `6000.7.1f1`**, open `Assets/Scenes/SampleScene.unity`, and press **Play**.
+### 4. Unity Project (with Unity CLI `1.0+` / Pipeline `1.2.0`)
+**macOS one-command workflow** (builds `libnh44_sim.dylib`, verifies `.meta` files, and opens Unity ready for Pipeline CLI):
+```bash
+./scripts/dev-mac.sh all       # blood + verify + open --until-ready
+./scripts/dev-mac.sh preview   # start live corridor monitor at http://localhost:4444/
+./scripts/dev-mac.sh status    # inspect running Unity Editor via Pipeline CLI
+```
+Or open `NH44/` in Unity Hub using **Unity `6000.7.1f1`**, open `Assets/Scenes/SampleScene.unity`, and press **Play**.

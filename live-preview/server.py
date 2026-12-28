@@ -293,6 +293,16 @@ class Nh44BloodHost:
             self.lib.nh44_world_nearest_landmark.argtypes = [ctypes.c_float, ctypes.c_float, ctypes.POINTER(PolicyState), ctypes.POINTER(WorldLandmark)]
             self.lib.nh44_world_nearest_landmark.restype = ctypes.c_float
 
+        self.has_world_extract = hasattr(self.lib, "nh44_extract_world_features")
+        if self.has_world_extract:
+            self.lib.nh44_extract_world_features.argtypes = [
+                ctypes.POINTER(NpcState), ctypes.POINTER(PolicyState),
+                ctypes.c_uint32, ctypes.c_uint32,
+                ctypes.c_float, ctypes.c_float, ctypes.c_float, ctypes.c_float,
+                ctypes.POINTER(ctypes.c_float), ctypes.c_size_t,
+            ]
+            self.lib.nh44_extract_world_features.restype = ctypes.c_uint32
+
         self._nn_param_count = int(self.lib.nh44_neural_param_count())
         w_len = max(self._nn_param_count, NN_TOTAL_PARAMS)
         self._w_len = w_len
@@ -508,7 +518,18 @@ class Nh44BloodHost:
         }
 
     def _build_neural_payload(self, a: NpcState) -> dict:
-        if self.has_extract:
+        if self.has_world_extract:
+            t_ovr = self._nn_threat if self._nn_override else -1.0
+            a_ovr = self._nn_anomaly if self._nn_override else -1.0
+            c_ovr = self._nn_curiosity if self._nn_override else -1.0
+            self.lib.nh44_extract_world_features(
+                ctypes.byref(a), ctypes.byref(self.policy),
+                self.day, int(self.minute) % 1440,
+                ctypes.c_float(t_ovr), ctypes.c_float(a_ovr),
+                ctypes.c_float(c_ovr), ctypes.c_float(self._nn_courage),
+                self._nn_features, NN_IN,
+            )
+        elif self.has_extract:
             t_ovr = self._nn_threat if self._nn_override else -1.0
             a_ovr = self._nn_anomaly if self._nn_override else -1.0
             c_ovr = self._nn_curiosity if self._nn_override else -1.0

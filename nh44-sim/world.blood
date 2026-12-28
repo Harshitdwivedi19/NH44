@@ -448,3 +448,91 @@ test "nearest landmark resolves arjun near mohali it city" {
     assert nearest.poi_type == POI_IT_HUB
     assert d2 < 400.0
 }
+
+/// Builds a 64-float neural observation vector directly from live Blood world state:
+/// couples nearest landmark proximity, anomaly magic intensity, and atmosphere magic surge
+/// into features[26] (anomaly_proximity), features[50] (magic_energy), and features[51] (corruption).
+/// Pass negative overrides (< 0.0) to use live world perception instead of AI Lab overrides.
+@export("nh44_extract_world_features")
+pub fn nh44_extract_world_features(
+    npc: NpcState,
+    policy: PolicyState,
+    day: u32,
+    minute_of_day: u32,
+    threat_override: f32,
+    anomaly_override: f32,
+    curiosity_override: f32,
+    courage: f32,
+    mut out_features: [f32],
+) -> u32 {
+    let base_ok = nh44_extract_npc_features(
+        npc, policy, threat_override, anomaly_override, curiosity_override, courage, mut out_features,
+    )
+    if base_ok == 0 {
+        return 0
+    }
+
+    let atm = WorldAtmosphere {
+        minute_of_day: 0, weather_id: 0, sun_elevation: 0.0, visibility_m: 0.0,
+        fog_density: 0.0, traffic_density: 0.0, ambient_temp_c: 0.0, magic_surge: 0.0,
+    }
+    let atm_ok = nh44_world_sample_atmosphere(day, minute_of_day, policy, mut atm)
+    let surge = if atm_ok != 0 { atm.magic_surge } else { 0.1 }
+
+    let nearest = make_landmark(0, policy)
+    let d2 = nh44_world_nearest_landmark(npc.pos_x, npc.pos_z, policy, mut nearest)
+    let dist = world_sqrt_approx(d2)
+    let prox = if nearest.radius_m > 0.0 {
+        world_clamp(1.0 - dist / (nearest.radius_m * 3.0), 0.0, 1.0)
+    } else {
+        0.0
+    }
+
+    out_features[26] = if nearest.poi_type == POI_ANOMALY { prox } else { prox * nearest.magic_intensity * 0.5 }
+    if anomaly_override < 0.0 {
+        let local_magic = world_clamp(nearest.magic_intensity * prox * (0.45 + 0.75 * surge), 0.0, 1.0)
+        out_features[50] = world_clamp(out_features[50] + local_magic, 0.0, 1.0)
+        if nearest.poi_type == POI_ANOMALY {
+            out_features[51] = world_clamp(local_magic * 0.35, 0.0, 1.0)
+        }
+    }
+
+    // Nearby active dhaba relieves perceived hunger slightly during breaks
+    if nearest.poi_type == POI_DHABA && prox > 0.4 && npc.activity == ACT_LUNCH_BREAK {
+        out_features[0] = world_clamp(out_features[0] + 0.25, 0.0, 1.0)
+    }
+
+    NN_IN.to_u32()
+}
+
+test "npc standing at ancient kund anomaly perceives magic" {
+    let p = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let kund = make_landmark(20, p) // Kurukshetra Ancient Kund Anomaly
+    let npc = make_arjun(0)
+    npc.pos_x = kund.pos_x
+    npc.pos_z = kund.pos_z
+
+    let features = Vec.filled<f32>(NN_IN, 0.0)
+    let written = nh44_extract_world_features(npc, p, 7, 60, -1.0, -1.0, 0.90, 0.45, mut features)
+    assert written == 64
+    assert features[26] > 0.9
+    assert features[50] > 0.8
+
+    let weights = Vec.filled<f32>(NN_TOTAL_PARAMS, 0.0)
+    let ok = nh44_neural_init_baseline_weights(mut weights)
+    assert ok == 7032
+    let h1 = Vec.filled<f32>(NN_H1, 0.0)
+    let h2 = Vec.filled<f32>(NN_H2, 0.0)
+    let logits = Vec.filled<f32>(NN_OUT, 0.0)
+    let probs = Vec.filled<f32>(NN_OUT, 0.0)
+    let act = nh44_neural_infer_single(features, weights, mut h1, mut h2, mut logits, mut probs)
+    assert act == NN_ACT_OBSERVE_ANOMALY
+}
+
