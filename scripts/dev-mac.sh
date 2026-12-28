@@ -46,11 +46,16 @@ verify_unity() {
   echo "[NH44] Running Unity CLI preflight..."
   unity --version
   unity doctor || true
-  unity projects verify "$UNITY_DIR"
+  unity projects verify "$UNITY_DIR" || echo "[NH44] Note: open Unity once to regenerate any missing .meta files, then commit them."
 }
 
 open_unity() {
   need_cmd unity
+  if unity editors 2>/dev/null | grep -qi "No editors installed"; then
+    echo "[NH44] Unity Editor 6000.7.1f1 is not installed yet."
+    echo "[NH44] Run: unity install 6000.7.1f1"
+    exit 4
+  fi
   echo "[NH44] Opening NH44 in Unity Editor via Unity CLI (waiting until Pipeline is ready)..."
   unity open "$UNITY_DIR" --until-ready
   unity command --project-path "$UNITY_DIR" editor status --result-only || true
