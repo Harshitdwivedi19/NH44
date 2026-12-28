@@ -52,6 +52,23 @@ NN_ACTION_NAMES = [
     "Seek Protection", "Use Ability", "Explore Dungeon",
 ]
 
+ZONE_NAMES = ["NCR Metro", "Agri Plains", "Karnal Hub", "Heritage Belt", "Tricity Foothills"]
+POI_NAMES = ["Center", "Dhaba", "Toll Plaza", "IT Hub", "Heritage", "Transit", "Market", "Anomaly"]
+WEATHER_NAMES = ["Clear", "Haze", "Monsoon Rain", "Winter Fog", "Dust Storm", "Anomaly Glow"]
+LANDMARK_NAMES = [
+    "Connaught Place", "India Gate", "New Delhi Jn",
+    "DLF Cyber City", "Ambience Hub",
+    "Noida Sec 62 IT", "Okhla Anomaly Edge",
+    "Sonipat Agri Mandi", "Rai Transit Hub",
+    "Murthal Dhaba Strip", "Murthal Toll Plaza",
+    "Panipat Battlefield", "Panipat Toll Plaza", "Panipat Handloom Mkt",
+    "Karnal Sec 12 Mkt", "Karnal Haveli Dhaba", "Karnal IT Park Site", "Gharaunda-Karnal Toll", "Karan Lake Anomaly",
+    "Brahma Sarovar", "Ancient Kund Anomaly", "Pipli Transit Chowk",
+    "Ambala Cantt Jn", "Shambhu Toll Plaza", "Ambala Cloth Mkt",
+    "Sector 17 Plaza", "Rock Garden", "Rajiv Gandhi IT Park",
+    "Mohali Phase 8 IT", "Morni Foothills Anomaly",
+]
+
 
 class NpcState(ctypes.Structure):
     _fields_ = [
@@ -106,10 +123,71 @@ class WorldSummary(ctypes.Structure):
     ]
 
 
+class CityProfile(ctypes.Structure):
+    _fields_ = [
+        ("id", ctypes.c_uint32),
+        ("zone", ctypes.c_uint32),
+        ("tier", ctypes.c_uint32),
+        ("radius_m", ctypes.c_float),
+        ("pos_x", ctypes.c_float),
+        ("pos_z", ctypes.c_float),
+        ("elevation_m", ctypes.c_float),
+        ("avg_temp_c", ctypes.c_float),
+        ("base_rent_inr", ctypes.c_int64),
+        ("km_from_delhi", ctypes.c_uint32),
+        ("landmark_count", ctypes.c_uint32),
+        ("safety", ctypes.c_float),
+        ("magic_density", ctypes.c_float),
+    ]
+
+
+class WorldLandmark(ctypes.Structure):
+    _fields_ = [
+        ("id", ctypes.c_uint32),
+        ("city_id", ctypes.c_uint32),
+        ("poi_type", ctypes.c_uint32),
+        ("active_flag", ctypes.c_uint32),
+        ("pos_x", ctypes.c_float),
+        ("pos_z", ctypes.c_float),
+        ("radius_m", ctypes.c_float),
+        ("magic_intensity", ctypes.c_float),
+        ("economy_bonus", ctypes.c_float),
+        ("safety_delta", ctypes.c_float),
+    ]
+
+
+class RoadEdge(ctypes.Structure):
+    _fields_ = [
+        ("from_city", ctypes.c_uint32),
+        ("to_city", ctypes.c_uint32),
+        ("lanes", ctypes.c_uint32),
+        ("road_type", ctypes.c_uint32),
+        ("length_m", ctypes.c_float),
+        ("speed_limit_kmh", ctypes.c_float),
+    ]
+
+
+class WorldAtmosphere(ctypes.Structure):
+    _fields_ = [
+        ("minute_of_day", ctypes.c_uint32),
+        ("weather_id", ctypes.c_uint32),
+        ("sun_elevation", ctypes.c_float),
+        ("visibility_m", ctypes.c_float),
+        ("fog_density", ctypes.c_float),
+        ("traffic_density", ctypes.c_float),
+        ("ambient_temp_c", ctypes.c_float),
+        ("magic_surge", ctypes.c_float),
+    ]
+
+
 def verify_struct_sizes() -> None:
     assert ctypes.sizeof(NpcState) == 96, f"NpcState expected 96B, got {ctypes.sizeof(NpcState)}B"
     assert ctypes.sizeof(PolicyState) == 24, f"PolicyState expected 24B, got {ctypes.sizeof(PolicyState)}B"
     assert ctypes.sizeof(WorldSummary) == 48, f"WorldSummary expected 48B, got {ctypes.sizeof(WorldSummary)}B"
+    assert ctypes.sizeof(CityProfile) == 56, f"CityProfile expected 56B, got {ctypes.sizeof(CityProfile)}B"
+    assert ctypes.sizeof(WorldLandmark) == 40, f"WorldLandmark expected 40B, got {ctypes.sizeof(WorldLandmark)}B"
+    assert ctypes.sizeof(RoadEdge) == 24, f"RoadEdge expected 24B, got {ctypes.sizeof(RoadEdge)}B"
+    assert ctypes.sizeof(WorldAtmosphere) == 32, f"WorldAtmosphere expected 32B, got {ctypes.sizeof(WorldAtmosphere)}B"
 
 
 def native_lib_filename() -> str:
@@ -195,6 +273,25 @@ class Nh44BloodHost:
                 ctypes.POINTER(ctypes.c_float), ctypes.c_size_t,
             ]
             self.lib.nh44_extract_npc_features.restype = ctypes.c_uint32
+
+        self.has_world = hasattr(self.lib, "nh44_world_landmark_count")
+        if self.has_world:
+            self.lib.nh44_world_city_count.argtypes = []
+            self.lib.nh44_world_city_count.restype = ctypes.c_uint32
+            self.lib.nh44_world_landmark_count.argtypes = []
+            self.lib.nh44_world_landmark_count.restype = ctypes.c_uint32
+            self.lib.nh44_world_road_count.argtypes = []
+            self.lib.nh44_world_road_count.restype = ctypes.c_uint32
+            self.lib.nh44_world_get_city.argtypes = [ctypes.c_uint32, ctypes.POINTER(CityProfile)]
+            self.lib.nh44_world_get_city.restype = ctypes.c_uint32
+            self.lib.nh44_world_get_landmark.argtypes = [ctypes.c_uint32, ctypes.POINTER(PolicyState), ctypes.POINTER(WorldLandmark)]
+            self.lib.nh44_world_get_landmark.restype = ctypes.c_uint32
+            self.lib.nh44_world_get_road.argtypes = [ctypes.c_uint32, ctypes.POINTER(RoadEdge)]
+            self.lib.nh44_world_get_road.restype = ctypes.c_uint32
+            self.lib.nh44_world_sample_atmosphere.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(PolicyState), ctypes.POINTER(WorldAtmosphere)]
+            self.lib.nh44_world_sample_atmosphere.restype = ctypes.c_uint32
+            self.lib.nh44_world_nearest_landmark.argtypes = [ctypes.c_float, ctypes.c_float, ctypes.POINTER(PolicyState), ctypes.POINTER(WorldLandmark)]
+            self.lib.nh44_world_nearest_landmark.restype = ctypes.c_float
 
         self._nn_param_count = int(self.lib.nh44_neural_param_count())
         w_len = max(self._nn_param_count, NN_TOTAL_PARAMS)
@@ -285,6 +382,68 @@ class Nh44BloodHost:
         ]
         return json.dumps(cities).encode("utf-8")
 
+    def get_world_json(self) -> bytes:
+        if not self.has_world:
+            return json.dumps({"available": False, "cities": [], "landmarks": [], "roads": []}).encode("utf-8")
+
+        cities = []
+        for i in range(int(self.lib.nh44_world_city_count())):
+            cp = CityProfile()
+            self.lib.nh44_world_get_city(i, ctypes.byref(cp))
+            cities.append({
+                "id": cp.id,
+                "name": CITY_NAMES[cp.id] if cp.id < len(CITY_NAMES) else f"City {cp.id}",
+                "zone": cp.zone,
+                "zoneName": ZONE_NAMES[cp.zone] if cp.zone < len(ZONE_NAMES) else "Unknown",
+                "tier": cp.tier,
+                "radius": round(float(cp.radius_m), 1),
+                "x": round(float(cp.pos_x), 1),
+                "z": round(float(cp.pos_z), 1),
+                "elev": round(float(cp.elevation_m), 0),
+                "km": cp.km_from_delhi,
+                "rent": cp.base_rent_inr,
+                "safety": round(float(cp.safety), 2),
+                "magic": round(float(cp.magic_density), 2),
+            })
+
+        landmarks = []
+        for i in range(int(self.lib.nh44_world_landmark_count())):
+            lm = WorldLandmark()
+            self.lib.nh44_world_get_landmark(i, ctypes.byref(self.policy), ctypes.byref(lm))
+            landmarks.append({
+                "id": lm.id,
+                "name": LANDMARK_NAMES[lm.id] if lm.id < len(LANDMARK_NAMES) else f"POI {lm.id}",
+                "city": lm.city_id,
+                "cityName": CITY_NAMES[lm.city_id] if lm.city_id < len(CITY_NAMES) else "?",
+                "type": lm.poi_type,
+                "typeName": POI_NAMES[lm.poi_type] if lm.poi_type < len(POI_NAMES) else "POI",
+                "active": bool(lm.active_flag),
+                "x": round(float(lm.pos_x), 1),
+                "z": round(float(lm.pos_z), 1),
+                "radius": round(float(lm.radius_m), 1),
+                "magic": round(float(lm.magic_intensity), 2),
+                "econ": round(float(lm.economy_bonus), 2),
+                "safety": round(float(lm.safety_delta), 2),
+            })
+
+        roads = []
+        for i in range(int(self.lib.nh44_world_road_count())):
+            rd = RoadEdge()
+            self.lib.nh44_world_get_road(i, ctypes.byref(rd))
+            roads.append({
+                "from": rd.from_city,
+                "to": rd.to_city,
+                "lanes": rd.lanes,
+                "type": rd.road_type,
+                "len": round(float(rd.length_m), 1),
+                "speed": round(float(rd.speed_limit_kmh), 0),
+            })
+
+        return json.dumps(
+            {"available": True, "cities": cities, "landmarks": landmarks, "roads": roads},
+            separators=(",", ":"),
+        ).encode("utf-8")
+
     def reset(self) -> None:
         self.lib.nh44_default_policy(ctypes.byref(self.policy))
         self.lib.nh44_init_npcs(self.npcs, self.npc_count, self.seed)
@@ -313,6 +472,40 @@ class Nh44BloodHost:
         self._nn_courage = clamp01(courage)
         self._nn_distance = max(0.0, dist)
         self._nn_important = 1 if important else 0
+
+    def _build_atmosphere_payload(self) -> Optional[dict]:
+        if not self.has_world:
+            return None
+        atm = WorldAtmosphere()
+        self.lib.nh44_world_sample_atmosphere(
+            self.day, int(self.minute) % 1440, ctypes.byref(self.policy), ctypes.byref(atm),
+        )
+        return {
+            "weatherId": atm.weather_id,
+            "weather": WEATHER_NAMES[atm.weather_id] if atm.weather_id < len(WEATHER_NAMES) else "Clear",
+            "sunElev": round(float(atm.sun_elevation), 3),
+            "visM": round(float(atm.visibility_m), 0),
+            "fog": round(float(atm.fog_density), 5),
+            "traffic": round(float(atm.traffic_density), 2),
+            "tempC": round(float(atm.ambient_temp_c), 1),
+            "magicSurge": round(float(atm.magic_surge), 2),
+        }
+
+    def _build_nearest_landmark(self, x: float, z: float) -> Optional[dict]:
+        if not self.has_world:
+            return None
+        lm = WorldLandmark()
+        d2 = float(self.lib.nh44_world_nearest_landmark(
+            ctypes.c_float(x), ctypes.c_float(z), ctypes.byref(self.policy), ctypes.byref(lm),
+        ))
+        return {
+            "id": lm.id,
+            "name": LANDMARK_NAMES[lm.id] if lm.id < len(LANDMARK_NAMES) else f"POI {lm.id}",
+            "typeName": POI_NAMES[lm.poi_type] if lm.poi_type < len(POI_NAMES) else "POI",
+            "distM": round(d2 ** 0.5, 1),
+            "active": bool(lm.active_flag),
+            "magic": round(float(lm.magic_intensity), 2),
+        }
 
     def _build_neural_payload(self, a: NpcState) -> dict:
         if self.has_extract:
@@ -425,6 +618,8 @@ class Nh44BloodHost:
                 "hunger": round(float(a.hunger), 1),
                 "x": round(float(a.pos_x), 1), "z": round(float(a.pos_z), 1),
             },
+            "atmosphere": self._build_atmosphere_payload(),
+            "nearestLandmark": self._build_nearest_landmark(float(a.pos_x), float(a.pos_z)),
             "neural": self._build_neural_payload(a),
             "npcs": [
                 [
@@ -469,6 +664,8 @@ def make_handler(host: Nh44BloodHost, html_path: Path):
                     self._send(200, "text/html; charset=utf-8", html_path.read_bytes())
                 elif path == "/api/cities":
                     self._send(200, "application/json; charset=utf-8", host.cities_json)
+                elif path == "/api/world":
+                    self._send(200, "application/json; charset=utf-8", host.get_world_json())
                 elif path == "/api/tick":
                     dt = qfloat(qs, "dt", 2.0)
                     advance = qs.get("advance", ["1"])[0] != "0"

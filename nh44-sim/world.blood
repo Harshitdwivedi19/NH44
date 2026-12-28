@@ -1,0 +1,450 @@
+namespace nh44_sim
+
+// World Zone / Biome IDs along the Delhi-Chandigarh NH-44 corridor
+pub const ZONE_NCR_METRO: u32 = 0
+pub const ZONE_AGRI_PLAINS: u32 = 1
+pub const ZONE_KARNAL_HUB: u32 = 2
+pub const ZONE_HERITAGE_BELT: u32 = 3
+pub const ZONE_TRICITY_FOOTHILLS: u32 = 4
+
+// Point-of-Interest (POI) / Landmark Type IDs
+pub const POI_CITY_CENTER: u32 = 0
+pub const POI_DHABA: u32 = 1
+pub const POI_TOLL_PLAZA: u32 = 2
+pub const POI_IT_HUB: u32 = 3
+pub const POI_HERITAGE: u32 = 4
+pub const POI_TRANSIT: u32 = 5
+pub const POI_MARKET: u32 = 6
+pub const POI_ANOMALY: u32 = 7
+
+// Road Edge Type IDs
+pub const ROAD_NH44_SPINE: u32 = 0
+pub const ROAD_EXPRESSWAY_SPUR: u32 = 1
+pub const ROAD_TRICITY_RING: u32 = 2
+
+// Weather IDs (North Indian corridor conditions)
+pub const WEATHER_CLEAR: u32 = 0
+pub const WEATHER_HAZE: u32 = 1
+pub const WEATHER_MONSOON_RAIN: u32 = 2
+pub const WEATHER_WINTER_FOG: u32 = 3
+pub const WEATHER_DUST_STORM: u32 = 4
+pub const WEATHER_ANOMALY_GLOW: u32 = 5
+
+pub const WORLD_LANDMARK_COUNT: u32 = 30
+pub const WORLD_ROAD_COUNT: u32 = 12
+
+@repr(C) @derive(Copy)
+pub struct CityProfile {
+    id: u32
+    zone: u32
+    tier: u32
+    radius_m: f32
+    pos_x: f32
+    pos_z: f32
+    elevation_m: f32
+    avg_temp_c: f32
+    base_rent_inr: i64
+    km_from_delhi: u32
+    landmark_count: u32
+    safety: f32
+    magic_density: f32
+}
+
+@repr(C) @derive(Copy)
+pub struct WorldLandmark {
+    id: u32
+    city_id: u32
+    poi_type: u32
+    active_flag: u32
+    pos_x: f32
+    pos_z: f32
+    radius_m: f32
+    magic_intensity: f32
+    economy_bonus: f32
+    safety_delta: f32
+}
+
+@repr(C) @derive(Copy)
+pub struct RoadEdge {
+    from_city: u32
+    to_city: u32
+    lanes: u32
+    road_type: u32
+    length_m: f32
+    speed_limit_kmh: f32
+}
+
+@repr(C) @derive(Copy)
+pub struct WorldAtmosphere {
+    minute_of_day: u32
+    weather_id: u32
+    sun_elevation: f32
+    visibility_m: f32
+    fog_density: f32
+    traffic_density: f32
+    ambient_temp_c: f32
+    magic_surge: f32
+}
+
+priv fn world_clamp(v: f32, lo: f32, hi: f32) -> f32 {
+    if v < lo {
+        lo
+    } else if v > hi {
+        hi
+    } else {
+        v
+    }
+}
+
+priv fn world_sqrt_approx(x: f32) -> f32 {
+    if x <= 0.0 {
+        return 0.0
+    }
+    let norm = x
+    let scale: f32 = 1.0
+    while norm >= 4.0 {
+        norm = norm * 0.25
+        scale = scale * 2.0
+    }
+    while norm < 0.25 {
+        norm = norm * 4.0
+        scale = scale * 0.5
+    }
+    let g = 0.5 * (norm + 1.0)
+    g = 0.5 * (g + norm / g)
+    g = 0.5 * (g + norm / g)
+    g = 0.5 * (g + norm / g)
+    g = 0.5 * (g + norm / g)
+    g * scale
+}
+
+priv fn world_sin_approx(radians: f32) -> f32 {
+    // Bhaskara/cubic-style fast approximation accurate on [-pi, pi]
+    let pi: f32 = 3.14159265
+    let x = radians
+    while x > pi { x = x - 2.0 * pi }
+    while x < -pi { x = x + 2.0 * pi }
+    let x2 = x * x
+    let num = 16.0 * x * (pi - (if x < 0.0 { -x } else { x }))
+    let den = 5.0 * pi * pi - 4.0 * (if x < 0.0 { -x } else { x }) * (pi - (if x < 0.0 { -x } else { x }))
+    if den > 0.0001 {
+        let s = num / den
+        world_clamp(s, -1.0, 1.0)
+    } else {
+        0.0 * x2
+    }
+}
+
+priv fn make_city_profile(id: u32) -> CityProfile {
+    let c = city_coord(id)
+    match id {
+        0 => CityProfile { id: 0, zone: ZONE_NCR_METRO, tier: 1, radius_m: 62.0, pos_x: c.x, pos_z: c.z, elevation_m: 216.0, avg_temp_c: 29.0, base_rent_inr: 18000, km_from_delhi: 0, landmark_count: 3, safety: 0.62, magic_density: 0.20 },
+        1 => CityProfile { id: 1, zone: ZONE_NCR_METRO, tier: 1, radius_m: 54.0, pos_x: c.x, pos_z: c.z, elevation_m: 217.0, avg_temp_c: 29.5, base_rent_inr: 22000, km_from_delhi: 32, landmark_count: 2, safety: 0.68, magic_density: 0.12 },
+        2 => CityProfile { id: 2, zone: ZONE_NCR_METRO, tier: 1, radius_m: 50.0, pos_x: c.x, pos_z: c.z, elevation_m: 200.0, avg_temp_c: 29.2, base_rent_inr: 16000, km_from_delhi: 24, landmark_count: 2, safety: 0.60, magic_density: 0.35 },
+        3 => CityProfile { id: 3, zone: ZONE_AGRI_PLAINS, tier: 2, radius_m: 40.0, pos_x: c.x, pos_z: c.z, elevation_m: 220.0, avg_temp_c: 28.0, base_rent_inr: 9000, km_from_delhi: 44, landmark_count: 2, safety: 0.72, magic_density: 0.10 },
+        4 => CityProfile { id: 4, zone: ZONE_AGRI_PLAINS, tier: 3, radius_m: 34.0, pos_x: c.x, pos_z: c.z, elevation_m: 222.0, avg_temp_c: 27.8, base_rent_inr: 8500, km_from_delhi: 50, landmark_count: 2, safety: 0.78, magic_density: 0.15 },
+        5 => CityProfile { id: 5, zone: ZONE_AGRI_PLAINS, tier: 2, radius_m: 46.0, pos_x: c.x, pos_z: c.z, elevation_m: 235.0, avg_temp_c: 27.2, base_rent_inr: 8500, km_from_delhi: 90, landmark_count: 3, safety: 0.66, magic_density: 0.25 },
+        6 => CityProfile { id: 6, zone: ZONE_KARNAL_HUB, tier: 1, radius_m: 70.0, pos_x: c.x, pos_z: c.z, elevation_m: 245.0, avg_temp_c: 26.5, base_rent_inr: 9500, km_from_delhi: 125, landmark_count: 5, safety: 0.80, magic_density: 0.55 },
+        7 => CityProfile { id: 7, zone: ZONE_HERITAGE_BELT, tier: 2, radius_m: 46.0, pos_x: c.x, pos_z: c.z, elevation_m: 260.0, avg_temp_c: 25.8, base_rent_inr: 8000, km_from_delhi: 160, landmark_count: 3, safety: 0.82, magic_density: 0.88 },
+        8 => CityProfile { id: 8, zone: ZONE_HERITAGE_BELT, tier: 2, radius_m: 46.0, pos_x: c.x, pos_z: c.z, elevation_m: 272.0, avg_temp_c: 25.0, base_rent_inr: 9000, km_from_delhi: 200, landmark_count: 3, safety: 0.74, magic_density: 0.28 },
+        9 => CityProfile { id: 9, zone: ZONE_TRICITY_FOOTHILLS, tier: 1, radius_m: 58.0, pos_x: c.x, pos_z: c.z, elevation_m: 321.0, avg_temp_c: 23.5, base_rent_inr: 17000, km_from_delhi: 245, landmark_count: 3, safety: 0.88, magic_density: 0.30 },
+        10 => CityProfile { id: 10, zone: ZONE_TRICITY_FOOTHILLS, tier: 2, radius_m: 44.0, pos_x: c.x, pos_z: c.z, elevation_m: 316.0, avg_temp_c: 23.8, base_rent_inr: 14000, km_from_delhi: 248, landmark_count: 2, safety: 0.84, magic_density: 0.22 },
+        11 => CityProfile { id: 11, zone: ZONE_TRICITY_FOOTHILLS, tier: 2, radius_m: 44.0, pos_x: c.x, pos_z: c.z, elevation_m: 365.0, avg_temp_c: 22.8, base_rent_inr: 13500, km_from_delhi: 252, landmark_count: 2, safety: 0.86, magic_density: 0.68 },
+        _ => CityProfile { id: 6, zone: ZONE_KARNAL_HUB, tier: 1, radius_m: 70.0, pos_x: 0.0, pos_z: 760.0, elevation_m: 245.0, avg_temp_c: 26.5, base_rent_inr: 9500, km_from_delhi: 125, landmark_count: 5, safety: 0.80, magic_density: 0.55 },
+    }
+}
+
+priv fn make_landmark(idx: u32, policy: PolicyState) -> WorldLandmark {
+    let it_active: u32 = if policy.karnal_it_park != 0 { 1 } else { 0 }
+    match idx {
+        // Delhi (3)
+        0 => WorldLandmark { id: 0, city_id: CITY_DELHI, poi_type: POI_MARKET, active_flag: 1, pos_x: -18.0, pos_z: 14.0, radius_m: 18.0, magic_intensity: 0.05, economy_bonus: 0.25, safety_delta: 0.02 },
+        1 => WorldLandmark { id: 1, city_id: CITY_DELHI, poi_type: POI_HERITAGE, active_flag: 1, pos_x: 22.0, pos_z: -16.0, radius_m: 22.0, magic_intensity: 0.22, economy_bonus: 0.15, safety_delta: 0.10 },
+        2 => WorldLandmark { id: 2, city_id: CITY_DELHI, poi_type: POI_TRANSIT, active_flag: 1, pos_x: 4.0, pos_z: 28.0, radius_m: 16.0, magic_intensity: 0.05, economy_bonus: 0.30, safety_delta: -0.04 },
+        // Gurugram (2)
+        3 => WorldLandmark { id: 3, city_id: CITY_GURUGRAM, poi_type: POI_IT_HUB, active_flag: 1, pos_x: -192.0, pos_z: -78.0, radius_m: 24.0, magic_intensity: 0.05, economy_bonus: 0.45, safety_delta: 0.08 },
+        4 => WorldLandmark { id: 4, city_id: CITY_GURUGRAM, poi_type: POI_MARKET, active_flag: 1, pos_x: -164.0, pos_z: -102.0, radius_m: 16.0, magic_intensity: 0.04, economy_bonus: 0.28, safety_delta: 0.04 },
+        // Noida (2)
+        5 => WorldLandmark { id: 5, city_id: CITY_NOIDA, poi_type: POI_IT_HUB, active_flag: 1, pos_x: 168.0, pos_z: -48.0, radius_m: 22.0, magic_intensity: 0.05, economy_bonus: 0.38, safety_delta: 0.05 },
+        6 => WorldLandmark { id: 6, city_id: CITY_NOIDA, poi_type: POI_ANOMALY, active_flag: 1, pos_x: 204.0, pos_z: -78.0, radius_m: 26.0, magic_intensity: 0.62, economy_bonus: 0.0, safety_delta: -0.18 },
+        // Sonipat (2)
+        7 => WorldLandmark { id: 7, city_id: CITY_SONIPAT, poi_type: POI_MARKET, active_flag: 1, pos_x: -44.0, pos_z: 236.0, radius_m: 16.0, magic_intensity: 0.04, economy_bonus: 0.18, safety_delta: 0.02 },
+        8 => WorldLandmark { id: 8, city_id: CITY_SONIPAT, poi_type: POI_TRANSIT, active_flag: 1, pos_x: -12.0, pos_z: 248.0, radius_m: 14.0, magic_intensity: 0.02, economy_bonus: 0.12, safety_delta: 0.0 },
+        // Murthal (2)
+        9 => WorldLandmark { id: 9, city_id: CITY_MURTHAL, poi_type: POI_DHABA, active_flag: 1, pos_x: 18.0, pos_z: 320.0, radius_m: 16.0, magic_intensity: 0.06, economy_bonus: 0.24, safety_delta: 0.10 },
+        10 => WorldLandmark { id: 10, city_id: CITY_MURTHAL, poi_type: POI_TOLL_PLAZA, active_flag: 1, pos_x: 0.0, pos_z: 348.0, radius_m: 18.0, magic_intensity: 0.02, economy_bonus: 0.05, safety_delta: 0.05 },
+        // Panipat (3)
+        11 => WorldLandmark { id: 11, city_id: CITY_PANIPAT, poi_type: POI_HERITAGE, active_flag: 1, pos_x: -42.0, pos_z: 534.0, radius_m: 20.0, magic_intensity: 0.34, economy_bonus: 0.10, safety_delta: 0.0 },
+        12 => WorldLandmark { id: 12, city_id: CITY_PANIPAT, poi_type: POI_TOLL_PLAZA, active_flag: 1, pos_x: 0.0, pos_z: 564.0, radius_m: 18.0, magic_intensity: 0.02, economy_bonus: 0.06, safety_delta: 0.05 },
+        13 => WorldLandmark { id: 13, city_id: CITY_PANIPAT, poi_type: POI_MARKET, active_flag: 1, pos_x: -6.0, pos_z: 528.0, radius_m: 16.0, magic_intensity: 0.04, economy_bonus: 0.22, safety_delta: 0.02 },
+        // Karnal — Prototype 0.1 Focal Hub (5)
+        14 => WorldLandmark { id: 14, city_id: CITY_KARNAL, poi_type: POI_MARKET, active_flag: 1, pos_x: -24.0, pos_z: 752.0, radius_m: 20.0, magic_intensity: 0.05, economy_bonus: 0.26, safety_delta: 0.06 },
+        15 => WorldLandmark { id: 15, city_id: CITY_KARNAL, poi_type: POI_DHABA, active_flag: 1, pos_x: 20.0, pos_z: 734.0, radius_m: 16.0, magic_intensity: 0.05, economy_bonus: 0.22, safety_delta: 0.10 },
+        16 => WorldLandmark { id: 16, city_id: CITY_KARNAL, poi_type: POI_IT_HUB, active_flag: it_active, pos_x: 34.0, pos_z: 778.0, radius_m: 26.0, magic_intensity: 0.06, economy_bonus: 0.50, safety_delta: 0.12 },
+        17 => WorldLandmark { id: 17, city_id: CITY_KARNAL, poi_type: POI_TOLL_PLAZA, active_flag: 1, pos_x: 0.0, pos_z: 716.0, radius_m: 18.0, magic_intensity: 0.02, economy_bonus: 0.06, safety_delta: 0.06 },
+        18 => WorldLandmark { id: 18, city_id: CITY_KARNAL, poi_type: POI_ANOMALY, active_flag: 1, pos_x: -36.0, pos_z: 794.0, radius_m: 28.0, magic_intensity: 0.78, economy_bonus: 0.0, safety_delta: -0.14 },
+        // Kurukshetra (3)
+        19 => WorldLandmark { id: 19, city_id: CITY_KURUKSHETRA, poi_type: POI_HERITAGE, active_flag: 1, pos_x: -44.0, pos_z: 984.0, radius_m: 22.0, magic_intensity: 0.45, economy_bonus: 0.14, safety_delta: 0.12 },
+        20 => WorldLandmark { id: 20, city_id: CITY_KURUKSHETRA, poi_type: POI_ANOMALY, active_flag: 1, pos_x: -58.0, pos_z: 960.0, radius_m: 32.0, magic_intensity: 0.94, economy_bonus: 0.0, safety_delta: -0.22 },
+        21 => WorldLandmark { id: 21, city_id: CITY_KURUKSHETRA, poi_type: POI_TRANSIT, active_flag: 1, pos_x: 8.0, pos_z: 986.0, radius_m: 14.0, magic_intensity: 0.08, economy_bonus: 0.12, safety_delta: 0.02 },
+        // Ambala (3)
+        22 => WorldLandmark { id: 22, city_id: CITY_AMBALA, poi_type: POI_TRANSIT, active_flag: 1, pos_x: 32.0, pos_z: 1218.0, radius_m: 18.0, magic_intensity: 0.05, economy_bonus: 0.24, safety_delta: 0.04 },
+        23 => WorldLandmark { id: 23, city_id: CITY_AMBALA, poi_type: POI_TOLL_PLAZA, active_flag: 1, pos_x: 0.0, pos_z: 1254.0, radius_m: 18.0, magic_intensity: 0.02, economy_bonus: 0.06, safety_delta: 0.05 },
+        24 => WorldLandmark { id: 24, city_id: CITY_AMBALA, poi_type: POI_MARKET, active_flag: 1, pos_x: -4.0, pos_z: 1208.0, radius_m: 16.0, magic_intensity: 0.04, economy_bonus: 0.20, safety_delta: 0.02 },
+        // Chandigarh (3)
+        25 => WorldLandmark { id: 25, city_id: CITY_CHANDIGARH, poi_type: POI_MARKET, active_flag: 1, pos_x: -16.0, pos_z: 1484.0, radius_m: 18.0, magic_intensity: 0.04, economy_bonus: 0.30, safety_delta: 0.10 },
+        26 => WorldLandmark { id: 26, city_id: CITY_CHANDIGARH, poi_type: POI_HERITAGE, active_flag: 1, pos_x: 24.0, pos_z: 1498.0, radius_m: 20.0, magic_intensity: 0.26, economy_bonus: 0.18, safety_delta: 0.12 },
+        27 => WorldLandmark { id: 27, city_id: CITY_CHANDIGARH, poi_type: POI_IT_HUB, active_flag: 1, pos_x: 28.0, pos_z: 1466.0, radius_m: 22.0, magic_intensity: 0.06, economy_bonus: 0.42, safety_delta: 0.10 },
+        // Mohali (1 key IT City — Arjun's home hub) + Panchkula (1 foothills anomaly)
+        28 => WorldLandmark { id: 28, city_id: CITY_MOHALI, poi_type: POI_IT_HUB, active_flag: 1, pos_x: -102.0, pos_z: 1444.0, radius_m: 22.0, magic_intensity: 0.06, economy_bonus: 0.36, safety_delta: 0.08 },
+        _ => WorldLandmark { id: 29, city_id: CITY_PANCHKULA, poi_type: POI_ANOMALY, active_flag: 1, pos_x: 122.0, pos_z: 1488.0, radius_m: 30.0, magic_intensity: 0.86, economy_bonus: 0.0, safety_delta: -0.16 },
+    }
+}
+
+priv fn make_road_edge(idx: u32) -> RoadEdge {
+    let pair = match idx {
+        0 => RoadEdge { from_city: CITY_GURUGRAM, to_city: CITY_DELHI, lanes: 6, road_type: ROAD_EXPRESSWAY_SPUR, length_m: 0.0, speed_limit_kmh: 100.0 },
+        1 => RoadEdge { from_city: CITY_NOIDA, to_city: CITY_DELHI, lanes: 6, road_type: ROAD_EXPRESSWAY_SPUR, length_m: 0.0, speed_limit_kmh: 90.0 },
+        2 => RoadEdge { from_city: CITY_DELHI, to_city: CITY_SONIPAT, lanes: 8, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        3 => RoadEdge { from_city: CITY_SONIPAT, to_city: CITY_MURTHAL, lanes: 8, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        4 => RoadEdge { from_city: CITY_MURTHAL, to_city: CITY_PANIPAT, lanes: 8, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        5 => RoadEdge { from_city: CITY_PANIPAT, to_city: CITY_KARNAL, lanes: 8, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        6 => RoadEdge { from_city: CITY_KARNAL, to_city: CITY_KURUKSHETRA, lanes: 6, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        7 => RoadEdge { from_city: CITY_KURUKSHETRA, to_city: CITY_AMBALA, lanes: 6, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 100.0 },
+        8 => RoadEdge { from_city: CITY_AMBALA, to_city: CITY_CHANDIGARH, lanes: 6, road_type: ROAD_NH44_SPINE, length_m: 0.0, speed_limit_kmh: 90.0 },
+        9 => RoadEdge { from_city: CITY_MOHALI, to_city: CITY_CHANDIGARH, lanes: 4, road_type: ROAD_TRICITY_RING, length_m: 0.0, speed_limit_kmh: 70.0 },
+        10 => RoadEdge { from_city: CITY_CHANDIGARH, to_city: CITY_PANCHKULA, lanes: 4, road_type: ROAD_TRICITY_RING, length_m: 0.0, speed_limit_kmh: 70.0 },
+        _ => RoadEdge { from_city: CITY_MOHALI, to_city: CITY_PANCHKULA, lanes: 4, road_type: ROAD_TRICITY_RING, length_m: 0.0, speed_limit_kmh: 80.0 },
+    }
+    let a = city_coord(pair.from_city)
+    let b = city_coord(pair.to_city)
+    let dx = b.x - a.x
+    let dz = b.z - a.z
+    RoadEdge {
+        from_city: pair.from_city,
+        to_city: pair.to_city,
+        lanes: pair.lanes,
+        road_type: pair.road_type,
+        length_m: world_sqrt_approx(dx * dx + dz * dz),
+        speed_limit_kmh: pair.speed_limit_kmh,
+    }
+}
+
+@export("nh44_world_city_count")
+pub fn nh44_world_city_count() -> u32 {
+    CITY_COUNT
+}
+
+@export("nh44_world_landmark_count")
+pub fn nh44_world_landmark_count() -> u32 {
+    WORLD_LANDMARK_COUNT
+}
+
+@export("nh44_world_road_count")
+pub fn nh44_world_road_count() -> u32 {
+    WORLD_ROAD_COUNT
+}
+
+@export("nh44_world_get_city")
+pub fn nh44_world_get_city(city_id: u32, mut out: CityProfile) -> u32 {
+    if city_id >= CITY_COUNT {
+        return 0
+    }
+    out = make_city_profile(city_id)
+    1
+}
+
+@export("nh44_world_get_landmark")
+pub fn nh44_world_get_landmark(idx: u32, policy: PolicyState, mut out: WorldLandmark) -> u32 {
+    if idx >= WORLD_LANDMARK_COUNT {
+        return 0
+    }
+    out = make_landmark(idx, policy)
+    1
+}
+
+@export("nh44_world_get_road")
+pub fn nh44_world_get_road(idx: u32, mut out: RoadEdge) -> u32 {
+    if idx >= WORLD_ROAD_COUNT {
+        return 0
+    }
+    out = make_road_edge(idx)
+    1
+}
+
+@export("nh44_world_sample_atmosphere")
+pub fn nh44_world_sample_atmosphere(
+    day: u32,
+    minute_of_day: u32,
+    policy: PolicyState,
+    mut out: WorldAtmosphere,
+) -> u32 {
+    let m = minute_of_day % 1440
+    let pi: f32 = 3.14159265
+    // Sunrise at 06:00 (360), noon at 12:00 (720), sunset at 18:00 (1080)
+    let angle = ((m.to_f32() - 360.0) / 720.0) * pi
+    let sun_elev = world_sin_approx(angle)
+
+    // Traffic surges during morning (07:00-10:00) and evening (17:00-20:00) rush hours
+    let traffic: f32 = if m >= 420 && m <= 600 {
+        0.88
+    } else if m >= 1020 && m <= 1200 {
+        0.92
+    } else if m >= 600 && m < 1020 {
+        0.52
+    } else if m >= 1200 && m < 1350 {
+        0.34
+    } else {
+        0.14
+    }
+    if policy.karnal_it_park != 0 {
+        traffic = world_clamp(traffic + 0.08, 0.0, 1.0)
+    }
+
+    // Supernatural corridor surge peaks between 22:00 and 04:00
+    let night_factor = world_clamp(-sun_elev, 0.0, 1.0)
+    let magic_surge = world_clamp(0.10 + night_factor * 0.65 + (if (day % 7) == 0 { 0.25 } else { 0.0 }), 0.0, 1.0)
+
+    let day_slot = day % 7
+    let weather = if magic_surge > 0.85 {
+        WEATHER_ANOMALY_GLOW
+    } else if m < 450 && day_slot == 2 {
+        WEATHER_WINTER_FOG
+    } else if day_slot == 4 {
+        WEATHER_MONSOON_RAIN
+    } else if day_slot == 5 && m >= 720 && m <= 1080 {
+        WEATHER_DUST_STORM
+    } else if m >= 990 && m <= 1200 {
+        WEATHER_HAZE
+    } else {
+        WEATHER_CLEAR
+    }
+
+    let vis: f32 = match weather {
+        3 => 450.0,
+        4 => 650.0,
+        2 => 900.0,
+        1 => 1400.0,
+        5 => 1100.0,
+        _ => 3200.0,
+    }
+    let fog: f32 = match weather {
+        3 => 0.0024,
+        4 => 0.0018,
+        2 => 0.0011,
+        1 => 0.0007,
+        5 => 0.0010,
+        _ => 0.0002,
+    }
+    let temp = 22.0 + sun_elev * 9.5 + (if weather == WEATHER_MONSOON_RAIN { -3.5 } else { 0.0 })
+
+    out = WorldAtmosphere {
+        minute_of_day: m,
+        weather_id: weather,
+        sun_elevation: sun_elev,
+        visibility_m: vis,
+        fog_density: fog,
+        traffic_density: traffic,
+        ambient_temp_c: temp,
+        magic_surge: magic_surge,
+    }
+    1
+}
+
+/// Finds the nearest landmark to (x, z) and writes it into out. Returns its squared distance.
+@export("nh44_world_nearest_landmark")
+pub fn nh44_world_nearest_landmark(
+    x: f32,
+    z: f32,
+    policy: PolicyState,
+    mut out: WorldLandmark,
+) -> f32 {
+    let best = make_landmark(0, policy)
+    let dx0 = x - best.pos_x
+    let dz0 = z - best.pos_z
+    let best_d2 = dx0 * dx0 + dz0 * dz0
+
+    for i in 1..WORLD_LANDMARK_COUNT {
+        let lm = make_landmark(i, policy)
+        let dx = x - lm.pos_x
+        let dz = z - lm.pos_z
+        let d2 = dx * dx + dz * dz
+        if d2 < best_d2 {
+            best_d2 = d2
+            best = lm
+        }
+    }
+    out = best
+    best_d2
+}
+
+test "world graph counts and road lengths" {
+    assert nh44_world_city_count() == 12
+    assert nh44_world_landmark_count() == 30
+    assert nh44_world_road_count() == 12
+
+    let r = make_road_edge(5) // Panipat -> Karnal
+    assert r.from_city == CITY_PANIPAT
+    assert r.to_city == CITY_KARNAL
+    assert r.length_m > 215.0 && r.length_m < 228.0
+}
+
+test "karnal it park landmark activates with policy" {
+    let off = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let on = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 1,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let l_off = make_landmark(16, off)
+    let l_on = make_landmark(16, on)
+    assert l_off.active_flag == 0
+    assert l_on.active_flag == 1
+    assert l_on.poi_type == POI_IT_HUB
+}
+
+test "atmosphere tracks day night and rush hour" {
+    let p = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let noon = WorldAtmosphere { minute_of_day: 0, weather_id: 0, sun_elevation: 0.0, visibility_m: 0.0, fog_density: 0.0, traffic_density: 0.0, ambient_temp_c: 0.0, magic_surge: 0.0 }
+    let night = noon
+    let ok1 = nh44_world_sample_atmosphere(1, 720, p, mut noon)
+    let ok2 = nh44_world_sample_atmosphere(7, 60, p, mut night)
+    assert ok1 == 1 && ok2 == 1
+    assert noon.sun_elevation > 0.9
+    assert night.sun_elevation < -0.5
+    assert night.magic_surge > noon.magic_surge
+}
+
+test "nearest landmark resolves arjun near mohali it city" {
+    let p = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let arjun = make_arjun(0)
+    let nearest = make_landmark(0, p)
+    let d2 = nh44_world_nearest_landmark(arjun.pos_x, arjun.pos_z, p, mut nearest)
+    assert nearest.city_id == CITY_MOHALI
+    assert nearest.poi_type == POI_IT_HUB
+    assert d2 < 400.0
+}

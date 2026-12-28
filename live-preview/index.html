@@ -394,6 +394,28 @@
         </table>
       </section>
 
+      <section class="panel" aria-labelledby="world-heading">
+        <h2 id="world-heading">
+          <span>World &amp; atmosphere</span>
+          <span class="nn-badge" id="wBadge">Clear</span>
+        </h2>
+        <table class="kpi-table">
+          <tbody>
+            <tr><td class="label">Temp / Visibility</td><td class="value" id="wEnv">—</td></tr>
+            <tr><td class="label">Sun elevation</td><td class="value" id="wSun">—</td></tr>
+            <tr><td class="label">Traffic density</td><td class="value" id="wTraffic">—</td></tr>
+            <tr><td class="label">Magic surge</td><td class="value" id="wMagic">—</td></tr>
+            <tr><td class="label">Nearest to Arjun</td><td class="value" id="wNear">—</td></tr>
+            <tr><td class="label">POIs / Roads</td><td class="value" id="wCounts">—</td></tr>
+          </tbody>
+        </table>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="lyr active" id="togZones">Zones</button>
+          <button type="button" class="lyr active" id="togPois">Landmarks</button>
+          <button type="button" class="lyr active" id="togWeather">Weather</button>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="arjun-heading">
         <h2 id="arjun-heading">Arjun Sharma (demo NPC)</h2>
         <table class="kpi-table">
@@ -516,9 +538,23 @@ const ACT_COLORS = ["#64748b","#d97706","#38bdf8","#ea580c","#d97706","#22c55e",
 
 const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let cities = [];
+let worldData = { available: false, cities: [], landmarks: [], roads: [] };
 let lastData = null;
 let paused = false;
 let dt = 2.0;
+let showZones = true;
+let showPois = true;
+let showWeather = true;
+let animTick = 0;
+
+const ZONE_BANDS = [
+  { z0: -180, z1: 120, fill: "rgba(56, 189, 248, 0.045)", label: "NCR METRO" },
+  { z0: 120, z1: 640, fill: "rgba(126, 143, 62, 0.055)", label: "AGRI PLAINS" },
+  { z0: 640, z1: 880, fill: "rgba(217, 119, 6, 0.065)", label: "KARNAL HUB" },
+  { z0: 880, z1: 1320, fill: "rgba(168, 85, 247, 0.045)", label: "HERITAGE BELT" },
+  { z0: 1320, z1: 1620, fill: "rgba(34, 197, 94, 0.05)", label: "TRICITY FOOTHILLS" }
+];
+const POI_COLORS = ["#94a3b8","#f59e0b","#e2e8f0","#38bdf8","#c97a4a","#94a3b8","#ea580c","#a855f7"];
 
 let zoom = 1.0;
 let panX = 0, panZ = 0;
@@ -587,26 +623,150 @@ const LABEL_OFFSETS = {
   0: { dx: 14, dy: 4, align: "left" },
   1: { dx: -14, dy: 4, align: "right" },
   2: { dx: 14, dy: 4, align: "left" },
-  6: { dx: 18, dy: 4, align: "left" },
+  6: { dx: 20, dy: 4, align: "left" },
   9: { dx: 0, dy: -22, align: "center" },
   10: { dx: -16, dy: 12, align: "right" },
   11: { dx: 16, dy: 12, align: "left" }
 };
 
+function drawAtmosphereBackdrop(w, h) {
+  if (!showWeather || !lastData || !lastData.atmosphere) return;
+  const atm = lastData.atmosphere;
+  const night = Math.max(0, -atm.sunElev);
+  const dusk = Math.max(0, 1 - Math.abs(atm.sunElev) * 3.5);
+  if (night > 0.05) {
+    ctx.fillStyle = `rgba(6, 10, 24, ${(night * 0.42).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+  } else if (dusk > 0.05) {
+    ctx.fillStyle = `rgba(217, 119, 6, ${(dusk * 0.07).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+  if (atm.weatherId === 3) {
+    ctx.fillStyle = "rgba(203, 213, 225, 0.14)";
+    ctx.fillRect(0, 0, w, h);
+  } else if (atm.weatherId === 4) {
+    ctx.fillStyle = "rgba(180, 120, 60, 0.12)";
+    ctx.fillRect(0, 0, w, h);
+  } else if (atm.weatherId === 5) {
+    ctx.fillStyle = "rgba(147, 51, 234, 0.10)";
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+function drawLandmarks(atm) {
+  if (!showPois || !worldData.landmarks || worldData.landmarks.length === 0) return;
+  const pulse = 0.5 + 0.5 * Math.sin(animTick * 0.07);
+  const surge = atm ? atm.magicSurge : 0.25;
+
+  for (const lm of worldData.landmarks) {
+    const p = worldToScreen(lm.x, lm.z);
+    const col = POI_COLORS[lm.type] || "#94a3b8";
+    const s = Math.max(3, Math.min(8, 3.6 * Math.sqrt(zoom)));
+
+    ctx.save();
+    if (!lm.active) ctx.globalAlpha = 0.45;
+    if (lm.type === 7) {
+      // Anomaly: pulsing outer ring
+      const r = (10 + lm.magic * 12 * (0.6 + 0.4 * surge) + pulse * 5) * Math.min(zoom, 2.0);
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(168, 85, 247, ${(0.08 + 0.10 * surge).toFixed(3)})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(192, 132, 252, ${(0.45 + 0.4 * pulse).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#c084fc";
+      ctx.fill();
+    } else if (lm.type === 2) {
+      // Toll Plaza: horizontal gantry bar
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(p.sx - 9, p.sy);
+      ctx.lineTo(p.sx + 9, p.sy);
+      ctx.stroke();
+    } else if (lm.type === 3) {
+      // IT Hub: crisp diamond
+      ctx.translate(p.sx, p.sy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = lm.active ? col : "transparent";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-s * 0.75, -s * 0.75, s * 1.5, s * 1.5);
+      ctx.strokeRect(-s * 0.75, -s * 0.75, s * 1.5, s * 1.5);
+    } else if (lm.type === 1) {
+      // Dhaba: warm triangle marker
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(p.sx, p.sy - s);
+      ctx.lineTo(p.sx - s * 0.85, p.sy + s * 0.7);
+      ctx.lineTo(p.sx + s * 0.85, p.sy + s * 0.7);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, s * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (zoom >= 1.65 || lm.id === 16 || lm.type === 7) {
+      ctx.fillStyle = lm.type === 7 ? "#d8b4fe" : (lm.active ? "rgba(226,232,240,0.82)" : "rgba(154,168,184,0.55)");
+      ctx.font = "500 9.5px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(lm.active ? lm.name : lm.name + " (off)", p.sx + 7, p.sy + 3);
+    }
+  }
+}
+
 function draw() {
+  animTick++;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   ctx.clearRect(0, 0, w, h);
 
-  ctx.strokeStyle = "rgba(40, 52, 68, 0.4)";
+  if (showZones) {
+    for (const band of ZONE_BANDS) {
+      const top = worldToScreen(0, band.z1);
+      const bot = worldToScreen(0, band.z0);
+      ctx.fillStyle = band.fill;
+      ctx.fillRect(0, top.sy, w, bot.sy - top.sy);
+      ctx.fillStyle = "rgba(154, 168, 184, 0.30)";
+      ctx.font = "600 9.5px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(band.label, 14, (top.sy + bot.sy) * 0.5 + 3);
+    }
+  }
+
+  ctx.strokeStyle = "rgba(40, 52, 68, 0.35)";
   ctx.lineWidth = 1;
   for (let z = 0; z <= 1500; z += 150) {
     const a = worldToScreen(-320, z), b = worldToScreen(320, z);
     ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
   }
 
-  const spine = [1, 0, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 9, 11];
-  if (cities.length >= 12) {
+  // Draw authoritative Blood RoadEdge graph (falls back to static spine if older library)
+  if (worldData.available && worldData.roads.length > 0 && cities.length >= 12) {
+    for (const rd of worldData.roads) {
+      const ca = cities[rd.from], cb = cities[rd.to];
+      if (!ca || !cb) continue;
+      const a = worldToScreen(ca.x, ca.z), b = worldToScreen(cb.x, cb.z);
+      ctx.strokeStyle = rd.type === 0 ? "rgba(217, 119, 6, 0.28)" : "rgba(148, 163, 184, 0.20)";
+      ctx.lineWidth = Math.max(2, rd.lanes * 0.95);
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+
+      ctx.strokeStyle = rd.type === 0 ? "rgba(217, 119, 6, 0.80)" : "rgba(148, 163, 184, 0.50)";
+      ctx.lineWidth = rd.type === 0 ? 1.5 : 1;
+      ctx.setLineDash(rd.type === 0 ? [6, 6] : [3, 5]);
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  } else if (cities.length >= 12) {
+    const spine = [1, 0, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 9, 11];
     ctx.strokeStyle = "rgba(217, 119, 6, 0.25)";
     ctx.lineWidth = 7;
     ctx.lineCap = "round";
@@ -617,12 +777,6 @@ function draw() {
       if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
     });
     ctx.stroke();
-
-    ctx.strokeStyle = "rgba(217, 119, 6, 0.78)";
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([6, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
   }
 
   for (const c of cities) {
@@ -646,6 +800,8 @@ function draw() {
     ctx.textAlign = off.align;
     ctx.fillText(isKarnal ? "Karnal (Prototype 0.1)" : c.name, p.sx + off.dx, p.sy + off.dy);
   }
+
+  drawLandmarks(lastData ? lastData.atmosphere : null);
 
   if (lastData && lastData.npcs) {
     let arjunP = null;
@@ -671,10 +827,36 @@ function draw() {
     }
   }
 
+  drawAtmosphereBackdrop(w, h);
+
   if (!reducedMotion || !lastData) {
     requestAnimationFrame(draw);
   }
 }
+
+async function refreshWorld() {
+  try {
+    worldData = await (await fetch("/api/world")).json();
+    if (worldData.available) {
+      document.getElementById("wCounts").textContent = `${worldData.landmarks.length} / ${worldData.roads.length}`;
+    } else {
+      document.getElementById("wCounts").textContent = "Rebuild lib";
+    }
+  } catch (e) {}
+}
+
+document.getElementById("togZones").addEventListener("click", (e) => {
+  showZones = !showZones;
+  e.currentTarget.classList.toggle("active", showZones);
+});
+document.getElementById("togPois").addEventListener("click", (e) => {
+  showPois = !showPois;
+  e.currentTarget.classList.toggle("active", showPois);
+});
+document.getElementById("togWeather").addEventListener("click", (e) => {
+  showWeather = !showWeather;
+  e.currentTarget.classList.toggle("active", showWeather);
+});
 
 async function sendPolicy() {
   const fuel = document.getElementById("rFuel").value;
@@ -686,6 +868,7 @@ async function sendPolicy() {
   document.getElementById("vProp").textContent = Number(prop).toFixed(2) + "x";
   document.getElementById("vSpeed").textContent = Number(speed).toFixed(2) + "x";
   await fetch(`/api/policy?fuel=${fuel}&prop=${prop}&speed=${speed}&karnalIt=${it}&recession=${rec}`);
+  await refreshWorld();
 }
 
 ["rFuel","rProp","rSpeed","tKarnal","tRecession"].forEach(id => {
@@ -845,6 +1028,17 @@ async function poll() {
     const pct = Math.max(0, Math.min(100, a.happy));
     document.getElementById("barHappy").style.width = pct + "%";
     document.getElementById("barHappyWrap").setAttribute("aria-valuenow", Math.round(pct));
+    if (d.atmosphere) {
+      const atm = d.atmosphere;
+      document.getElementById("wBadge").textContent = atm.weather;
+      document.getElementById("wEnv").textContent = `${atm.tempC.toFixed(1)}°C / ${atm.visM}m`;
+      document.getElementById("wSun").textContent = `${(atm.sunElev * 90).toFixed(0)}°`;
+      document.getElementById("wTraffic").textContent = `${Math.round(atm.traffic * 100)}%`;
+      document.getElementById("wMagic").textContent = `${Math.round(atm.magicSurge * 100)}%`;
+    }
+    if (d.nearestLandmark) {
+      document.getElementById("wNear").textContent = `${d.nearestLandmark.name} (${d.nearestLandmark.distM}m)`;
+    }
     renderNeural(d.neural);
     if (reducedMotion) draw();
   } catch (e) {
@@ -856,6 +1050,7 @@ async function poll() {
 
 (async function boot() {
   cities = await (await fetch("/api/cities")).json();
+  await refreshWorld();
   draw();
   poll();
 })();

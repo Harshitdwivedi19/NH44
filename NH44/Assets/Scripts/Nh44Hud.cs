@@ -136,7 +136,14 @@ namespace NH44
             var s = _world.Summary;
             int h = ((int)_world.MinuteOfDay / 60) % 24;
             int m = (int)_world.MinuteOfDay % 60;
-            _headerText.text = $"NH44 Living World   |   Day {_world.Day}, {h:00}:{m:00}   |   Tick: {_world.LastTickMs:F3} ms   |   MLP: {_world.LastNeuralInferUs:F1} us (ABI v{_world.AbiVersion})";
+            string weatherTag = "";
+            if (_world.WorldExportsReady)
+            {
+                uint wid = _world.Atmosphere.weather_id;
+                string wName = wid < Nh44Native.WeatherNames.Length ? Nh44Native.WeatherNames[wid] : "Clear";
+                weatherTag = $"   |   {wName} {_world.Atmosphere.ambient_temp_c:F0}C   |   Traffic {_world.Atmosphere.traffic_density * 100f:F0}%";
+            }
+            _headerText.text = $"NH44   |   Day {_world.Day}, {h:00}:{m:00}{weatherTag}   |   Tick {_world.LastTickMs:F3} ms   |   MLP {_world.LastNeuralInferUs:F1} us";
 
             _statsText.text =
                 $"CORRIDOR ECONOMY\n" +
@@ -150,13 +157,14 @@ namespace NH44
             string act = a.activity < Nh44WorldController.ActivityNames.Length ? Nh44WorldController.ActivityNames[a.activity] : "Unknown";
             string home = a.home_city < Nh44WorldController.CityNames.Length ? Nh44WorldController.CityNames[a.home_city] : "?";
             string work = a.work_city < Nh44WorldController.CityNames.Length ? Nh44WorldController.CityNames[a.work_city] : "?";
+            string nearLine = _world.WorldExportsReady ? $"\nNear: {_world.NearestLandmarkName} ({_world.NearestLandmarkDistM:F0}m)" : "";
             _arjunText.text =
                 $"ARJUN SHARMA (DEMO NPC)\n" +
                 $"Route: {home} -> {work}\n" +
                 $"Activity: {act}\n" +
                 $"Salary: INR {a.monthly_salary_inr:N0}  Rent: {a.monthly_rent_inr:N0}\n" +
                 $"Bank: INR {a.bank_balance_inr:N0}\n" +
-                $"Happiness: {a.happiness:F1}%  Energy: {a.energy:F0}%";
+                $"Happiness: {a.happiness:F1}%  Energy: {a.energy:F0}%{nearLine}";
 
             _neuralText.text = FormatNeuralSummary();
         }

@@ -14,7 +14,8 @@ An experimental open-world simulation and game prototype along the **Delhi–Cha
 | Path | Contents |
 |---|---|
 | `nh44-sim/lib.blood` | 12-city NH-44 corridor (`Delhi`, `Gurugram`, `Noida`, `Sonipat`, `Murthal`, `Panipat`, `Karnal`, `Kurukshetra`, `Ambala`, `Chandigarh`, `Mohali`, `Panchkula`), autonomous NPC society, Arjun Sharma demo profile, and AI Laboratory policy levers |
-| `nh44-sim/neural.blood` | Hybrid neural NPC engine: `64 -> 64 (ReLU) -> 32 (ReLU) -> 24 (logits + softmax)` MLP (**7,032 FP32 params / 27.5 KiB**) and NLOD tiers `0–3` with importance override |
+| `nh44-sim/world.blood` | Authoritative world building in Blood: `CityProfile`, **30 NH-44 landmarks** (dhabas, toll plazas, IT hubs, heritage sites, transit, markets, anomalies), **12-edge road graph**, day/night/weather atmosphere sampler, and nearest-landmark queries |
+| `nh44-sim/neural.blood` | Hybrid neural NPC engine: `64 -> 64 (ReLU) -> 32 (ReLU) -> 24 (logits + softmax)` MLP (**7,032 FP32 params / 27.5 KiB**), NLOD tiers `0–3` with importance override, and Blood-native feature extraction |
 | `training/train_npc_mlp.py` | Zero-dependency Python SGD trainer (auto-uses PyTorch if installed) matching `neural.blood`'s exact flat FP32 layout and `exp_approx` verification; exports `training/nh44_mlp_weights.bin` |
 | `live-preview/` | Local PowerShell HTTP host (auto-locates `nh44_sim.dll` and optional `nh44_mlp_weights.bin`) + interactive HTML5 canvas dashboard with live **Neural MLP & NLOD** inspector at `http://localhost:4444/` |
 | `NH44/Assets/Scripts/` | Unity C# P/Invoke bridge (`Nh44Native.cs`, including neural/NLOD bindings), single-source palette (`Palette.cs`), corridor controller (`Nh44WorldController.cs`), and throttled uGUI HUD (`Nh44Hud.cs`) |

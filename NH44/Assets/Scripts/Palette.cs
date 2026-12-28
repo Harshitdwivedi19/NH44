@@ -28,6 +28,13 @@ namespace NH44
         public static readonly Color HudBorder = Hex("#283444");
         public static readonly Color HudText = Hex("#EEF2F6");
         public static readonly Color HudMuted = Hex("#9AA8B8");
+        public static readonly Color AnomalyViolet = Hex("#9333EA");
+        public static readonly Color ItGlassBlue = Hex("#3B82F6");
+        public static readonly Color TollSilver = Hex("#D8DEE6");
+        public static readonly Color DhabaAmber = Hex("#F59E0B");
+        public static readonly Color NightSky = Hex("#162038");
+        public static readonly Color DawnWarm = Hex("#F4A261");
+        public static readonly Color FogMist = Hex("#C8CDD4");
 
         public static Color Hex(string hex)
         {

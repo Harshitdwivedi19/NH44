@@ -50,6 +50,14 @@ namespace NH44
         public float[] NeuralProbs { get; private set; }
         public string NeuralPresetName { get; private set; } = "Live State";
 
+        // Blood World Building state
+        public bool WorldExportsReady { get; private set; }
+        public uint LandmarkCount { get; private set; }
+        public uint RoadCount { get; private set; }
+        public WorldAtmosphere Atmosphere { get; private set; }
+        public string NearestLandmarkName { get; private set; } = "—";
+        public float NearestLandmarkDistM { get; private set; }
+
         // Optional AI Lab overrides for Arjun's neural observation vector
         public float LabThreat { get; set; } = -1f;
         public float LabAnomaly { get; set; } = -1f;
@@ -59,6 +67,7 @@ namespace NH44
 
         private const uint ExpectedAbiVersion = 1;
         private const uint KarnalCityId = 6;
+        private const uint KarnalItParkLandmarkId = 16;
         private const float MinutesPerDay = 1440.0f;
         private const float DefaultMinutesPerSecond = 8.0f;
         private const int DefaultSeed = 42;
@@ -75,6 +84,10 @@ namespace NH44
         private Transform[] _npcVisuals;
         private Renderer[] _npcRenderers;
         private uint[] _lastActivities;
+        private GameObject _karnalItParkGo;
+        private Transform[] _anomalyCrystals;
+        private int _anomalyCount;
+        private Light _sunLight;
         private MaterialPropertyBlock _mpb;
         private bool _bloodEntered;
         private Transform _worldRoot;
@@ -120,6 +133,7 @@ namespace NH44
                     Debug.LogWarning($"[NH44] Unexpected ABI version {AbiVersion} (expected {ExpectedAbiVersion}).");
                 }
                 InitNeuralBuffers();
+                ProbeWorldExports();
                 NativeReady = true;
                 NativeError = null;
                 return true;
@@ -135,6 +149,23 @@ namespace NH44
                 NativeError = $"Failed to initialize Blood simulation: {e.Message}";
                 Debug.LogError($"[NH44] {NativeError}");
                 return false;
+            }
+        }
+
+        private void ProbeWorldExports()
+        {
+            try
+            {
+                LandmarkCount = Nh44Native.nh44_world_landmark_count();
+                RoadCount = Nh44Native.nh44_world_road_count();
+                WorldExportsReady = LandmarkCount > 0 && RoadCount > 0;
+            }
+            catch (EntryPointNotFoundException)
+            {
+                WorldExportsReady = false;
+                LandmarkCount = 0;
+                RoadCount = 0;
+                Debug.LogWarning("[NH44] Loaded native library lacks nh44_world_* exports; falling back to basic corridor geometry.");
             }
         }
 
@@ -184,7 +215,7 @@ namespace NH44
             }
         }
 
-        private static void ApplyCorridorLighting()
+        private void ApplyCorridorLighting()
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Palette.SkyCool;
@@ -193,6 +224,7 @@ namespace NH44
             var sun = FindFirstObjectByType<Light>();
             if (sun != null && sun.type == LightType.Directional)
             {
+                _sunLight = sun;
                 sun.color = Palette.SunWarm;
             }
         }
@@ -210,12 +242,23 @@ namespace NH44
             ground.GetComponent<Renderer>().sharedMaterial = Palette.MakeLitMaterial("M_FieldMustard", Palette.FieldMustard, 0.1f);
 
             var tarmacMat = Palette.MakeLitMaterial("M_Tarmac", Palette.Tarmac, 0.25f);
-            // Main compressed NH-44 spine + NCR / Tricity spur connectors
-            BuildRoadSegment(_worldRoot, "NH44_Highway", new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 1480f), 14f, tarmacMat);
-            BuildRoadSegment(_worldRoot, "Spur_Gurugram", CityPos(1), CityPos(0), 10f, tarmacMat);
-            BuildRoadSegment(_worldRoot, "Spur_Noida", CityPos(2), CityPos(0), 10f, tarmacMat);
-            BuildRoadSegment(_worldRoot, "Spur_Mohali", CityPos(10), CityPos(9), 9f, tarmacMat);
-            BuildRoadSegment(_worldRoot, "Spur_Panchkula", CityPos(11), CityPos(9), 9f, tarmacMat);
+            if (WorldExportsReady)
+            {
+                for (uint r = 0; r < RoadCount; r++)
+                {
+                    if (Nh44Native.nh44_world_get_road(r, out RoadEdge edge) == 0) continue;
+                    float width = Math.Max(7f, edge.lanes * 1.9f);
+                    BuildRoadSegment(_worldRoot, $"Road_{edge.from_city}_{edge.to_city}", CityPos(edge.from_city), CityPos(edge.to_city), width, tarmacMat);
+                }
+            }
+            else
+            {
+                BuildRoadSegment(_worldRoot, "NH44_Highway", new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 1480f), 14f, tarmacMat);
+                BuildRoadSegment(_worldRoot, "Spur_Gurugram", CityPos(1), CityPos(0), 10f, tarmacMat);
+                BuildRoadSegment(_worldRoot, "Spur_Noida", CityPos(2), CityPos(0), 10f, tarmacMat);
+                BuildRoadSegment(_worldRoot, "Spur_Mohali", CityPos(10), CityPos(9), 9f, tarmacMat);
+                BuildRoadSegment(_worldRoot, "Spur_Panchkula", CityPos(11), CityPos(9), 9f, tarmacMat);
+            }
 
             var sandstoneMat = Palette.MakeLitMaterial("M_Sandstone", Palette.Sandstone, 0.2f);
             var concreteMat = Palette.MakeLitMaterial("M_Concrete", Palette.Concrete, 0.22f);
@@ -226,6 +269,11 @@ namespace NH44
             {
                 Vector3 pos = CityPos(c);
                 bool isKarnal = c == KarnalCityId;
+                float radius = isKarnal ? 68f : 42f;
+                if (WorldExportsReady && Nh44Native.nh44_world_get_city(c, out CityProfile cp) != 0)
+                {
+                    radius = cp.radius_m;
+                }
 
                 var cityGo = new GameObject($"City_{CityNames[c]}");
                 cityGo.transform.SetParent(_worldRoot);
@@ -236,7 +284,6 @@ namespace NH44
                 pad.name = "Pad";
                 pad.transform.SetParent(cityGo.transform, false);
                 pad.transform.localPosition = new Vector3(0f, 0.08f, 0f);
-                float radius = isKarnal ? 68f : 42f;
                 pad.transform.localScale = new Vector3(radius, 0.08f, radius);
                 pad.GetComponent<Renderer>().sharedMaterial = concreteMat;
 
@@ -255,6 +302,87 @@ namespace NH44
                     bldg.GetComponent<Renderer>().sharedMaterial = isKarnal && b == 0 ? ochreMat : (b % 2 == 0 ? sandstoneMat : greenMat);
                 }
             }
+
+            if (WorldExportsReady)
+            {
+                BuildLandmarksFromBlood(sandstoneMat, greenMat);
+            }
+        }
+
+        private void BuildLandmarksFromBlood(Material sandstoneMat, Material greenMat)
+        {
+            var lmRoot = new GameObject("NH44_Landmarks").transform;
+            lmRoot.SetParent(_worldRoot);
+            var dhabaMat = Palette.MakeLitMaterial("M_DhabaAmber", Palette.DhabaAmber, 0.35f);
+            var tollMat = Palette.MakeLitMaterial("M_TollSilver", Palette.TollSilver, 0.5f);
+            var itMat = Palette.MakeLitMaterial("M_ItGlassBlue", Palette.ItGlassBlue, 0.7f);
+            var anomalyMat = Palette.MakeLitMaterial("M_AnomalyViolet", Palette.AnomalyViolet, 0.8f);
+            var marketMat = Palette.MakeLitMaterial("M_MarketTerracotta", Palette.MarketTerracotta, 0.25f);
+
+            PolicyState defaultPol;
+            Nh44Native.nh44_default_policy(out defaultPol);
+            _anomalyCrystals = new Transform[LandmarkCount];
+            _anomalyCount = 0;
+
+            for (uint i = 0; i < LandmarkCount; i++)
+            {
+                if (Nh44Native.nh44_world_get_landmark(i, ref defaultPol, out WorldLandmark lm) == 0) continue;
+                string lmName = i < Nh44Native.LandmarkNames.Length ? Nh44Native.LandmarkNames[i] : $"POI_{i}";
+                var root = new GameObject($"POI_{lmName}");
+                root.transform.SetParent(lmRoot, false);
+                root.transform.position = new Vector3(lm.pos_x, 0f, lm.pos_z);
+
+                if (lm.poi_type == 1) // Dhaba pavilion
+                {
+                    AddPart(root.transform, "Hall", PrimitiveType.Cube, new Vector3(0f, 3f, 0f), new Vector3(12f, 6f, 8f), dhabaMat);
+                    AddPart(root.transform, "Canopy", PrimitiveType.Cube, new Vector3(0f, 6.5f, 0f), new Vector3(15f, 0.8f, 11f), marketMat);
+                }
+                else if (lm.poi_type == 2) // Highway toll plaza gantry
+                {
+                    AddPart(root.transform, "PillarL", PrimitiveType.Cube, new Vector3(-9.5f, 4.5f, 0f), new Vector3(1.5f, 9f, 2f), tollMat);
+                    AddPart(root.transform, "PillarR", PrimitiveType.Cube, new Vector3(9.5f, 4.5f, 0f), new Vector3(1.5f, 9f, 2f), tollMat);
+                    AddPart(root.transform, "Beam", PrimitiveType.Cube, new Vector3(0f, 9.2f, 0f), new Vector3(22f, 2.2f, 3.2f), greenMat);
+                }
+                else if (lm.poi_type == 3) // IT Hub towers
+                {
+                    AddPart(root.transform, "TowerA", PrimitiveType.Cube, new Vector3(-4f, 14f, 0f), new Vector3(8f, 28f, 8f), itMat);
+                    AddPart(root.transform, "TowerB", PrimitiveType.Cube, new Vector3(5f, 10f, 3f), new Vector3(7f, 20f, 7f), tollMat);
+                    if (lm.id == KarnalItParkLandmarkId)
+                    {
+                        _karnalItParkGo = root;
+                        root.SetActive(lm.active_flag != 0);
+                    }
+                }
+                else if (lm.poi_type == 4) // Heritage monument
+                {
+                    AddPart(root.transform, "Plinth", PrimitiveType.Cube, new Vector3(0f, 2f, 0f), new Vector3(14f, 4f, 14f), sandstoneMat);
+                    AddPart(root.transform, "Arch", PrimitiveType.Cube, new Vector3(0f, 9f, 0f), new Vector3(8f, 12f, 5f), sandstoneMat);
+                    AddPart(root.transform, "Cap", PrimitiveType.Sphere, new Vector3(0f, 16f, 0f), new Vector3(6f, 4f, 6f), dhabaMat);
+                }
+                else if (lm.poi_type == 7) // Supernatural anomaly monolith
+                {
+                    AddPart(root.transform, "Ring", PrimitiveType.Cylinder, new Vector3(0f, 0.3f, 0f), new Vector3(14f, 0.3f, 14f), anomalyMat);
+                    var crystal = AddPart(root.transform, "Monolith", PrimitiveType.Cube, new Vector3(0f, 12f, 0f), new Vector3(4f, 11f, 4f), anomalyMat);
+                    crystal.transform.rotation = Quaternion.Euler(20f, 45f, 15f);
+                    _anomalyCrystals[_anomalyCount++] = crystal.transform;
+                }
+                else // Transit / Market
+                {
+                    AddPart(root.transform, "Main", PrimitiveType.Cube, new Vector3(0f, 4f, 0f), new Vector3(10f, 8f, 9f), lm.poi_type == 6 ? marketMat : tollMat);
+                }
+            }
+        }
+
+        private static GameObject AddPart(Transform parent, string name, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = scale;
+            Destroy(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
         }
 
         private static Vector3 CityPos(uint cityId)
@@ -376,6 +504,49 @@ namespace NH44
             }
 
             UpdateArjunNeuralState();
+            UpdateWorldAtmosphere();
+        }
+
+        private void UpdateWorldAtmosphere()
+        {
+            if (_anomalyCrystals != null)
+            {
+                float rot = Time.deltaTime * 28f;
+                for (int i = 0; i < _anomalyCount; i++)
+                {
+                    if (_anomalyCrystals[i] != null)
+                        _anomalyCrystals[i].Rotate(0f, rot, 0f);
+                }
+            }
+
+            if (!WorldExportsReady) return;
+
+            if (Nh44Native.nh44_world_sample_atmosphere(Day, (uint)MinuteOfDay, ref Policy, out WorldAtmosphere atm) != 0)
+            {
+                Atmosphere = atm;
+                float dayT = Mathf.Clamp01((atm.sun_elevation + 0.2f) / 1.2f);
+                if (_sunLight != null)
+                {
+                    float pitch = Mathf.Lerp(-12f, 68f, Mathf.Clamp01(atm.sun_elevation));
+                    _sunLight.transform.rotation = Quaternion.Euler(pitch, -30f, 0f);
+                    _sunLight.color = atm.sun_elevation < 0.2f
+                        ? Color.Lerp(Palette.NightSky, Palette.DawnWarm, dayT)
+                        : Color.Lerp(Palette.DawnWarm, Palette.SunWarm, dayT);
+                    _sunLight.intensity = Mathf.Lerp(0.3f, 2.0f, dayT);
+                }
+                RenderSettings.ambientSkyColor = Color.Lerp(Palette.NightSky, Palette.SkyCool, dayT);
+                RenderSettings.fog = atm.fog_density > 0.0004f;
+                RenderSettings.fogColor = atm.weather_id == 5 ? Palette.AnomalyViolet : Palette.FogMist;
+                RenderSettings.fogDensity = atm.fog_density;
+            }
+
+            if (Npcs != null && Npcs.Length > 0)
+            {
+                var a = Npcs[0];
+                float d2 = Nh44Native.nh44_world_nearest_landmark(a.pos_x, a.pos_z, ref Policy, out WorldLandmark nearest);
+                NearestLandmarkName = nearest.id < Nh44Native.LandmarkNames.Length ? Nh44Native.LandmarkNames[nearest.id] : $"POI {nearest.id}";
+                NearestLandmarkDistM = Mathf.Sqrt(Mathf.Max(0f, d2));
+            }
         }
 
         private void UpdateArjunNeuralState()
@@ -436,10 +607,18 @@ namespace NH44
         }
 
         public void TogglePause() => paused = !paused;
-        public void SetKarnalItPark(bool enabled) => Policy.karnal_it_park = enabled ? 1u : 0u;
+        public void SetKarnalItPark(bool enabled)
+        {
+            Policy.karnal_it_park = enabled ? 1u : 0u;
+            if (_karnalItParkGo != null) _karnalItParkGo.SetActive(enabled);
+        }
         public void SetRecession(bool enabled) => Policy.recession_active = enabled ? 1u : 0u;
         public void SetSpeedMultiplier(float mult) => minutesPerSecond = DefaultMinutesPerSecond * mult;
-        public void ResetSim() => InitSimulation();
+        public void ResetSim()
+        {
+            if (_karnalItParkGo != null) _karnalItParkGo.SetActive(false);
+            InitSimulation();
+        }
 
         public void SetNeuralPreset(string preset)
         {
