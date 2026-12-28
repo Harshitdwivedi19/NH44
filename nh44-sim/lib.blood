@@ -366,9 +366,11 @@ pub fn nh44_step_npcs(
             }
         }
 
-        // AI Lab: Recession pressures happiness and reduces hiring
+        // AI Lab: Recession pressures happiness and reduces hiring; recovery gradually restores jobs
         if policy.recession_active != 0 && (n.id % 10) == 0 && minute_of_day == 0 {
             n.employed = 0
+        } else if policy.recession_active == 0 && n.employed == 0 && minute_of_day == 0 && ((n.id + day) % 5) == 0 {
+            n.employed = 1
         }
 
         let act = choose_activity(minute_of_day, n.id)
@@ -509,3 +511,33 @@ test "init and step 100 npcs" {
     assert summary.karnal_residents > 0
     assert summary.avg_happiness > 0.0
 }
+
+test "recession recovery re-employs npcs" {
+    let npcs = Vec.filled<NpcState>(20, make_arjun(0))
+    let n_init = nh44_init_npcs(mut npcs, 99)
+    assert n_init == 20
+    let rec = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 1,
+        reserved: 0,
+    }
+    let s1 = nh44_step_npcs(mut npcs, rec, 1, 0, 1.0)
+    assert npcs[0].employed == 0
+
+    let normal = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let s2 = nh44_step_npcs(mut npcs, normal, 5, 0, 1.0)
+    assert npcs[0].employed == 1
+    assert s1.npc_count == 20
+    assert s2.npc_count == 20
+}
+

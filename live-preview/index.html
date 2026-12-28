@@ -281,8 +281,52 @@
     font-size: 11px;
     margin: 0;
   }
+  .nn-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--work);
+    font-variant-numeric: tabular-nums;
+  }
+  .nn-badge.ovr {
+    border-color: var(--highway);
+    color: var(--arjun);
+  }
+  .nn-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0 10px 0;
+  }
+  .nn-bar-row {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .nn-bar-track {
+    height: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .nn-bar-fill {
+    height: 100%;
+    background: var(--work);
+    transition: width 150ms ease;
+  }
+  .nn-bar-row.top .nn-bar-fill { background: var(--highway); }
+  .nn-bar-pct { text-align: right; font-weight: 600; color: var(--text); }
   @media (prefers-reduced-motion: reduce) {
-    button, .meter-fill { transition: none; }
+    button, .meter-fill, .nn-bar-fill { transition: none; }
   }
   @media (max-width: 820px) {
     html, body { overflow: auto; }
@@ -299,7 +343,7 @@
   <header>
     <div class="brand-group">
       <h1>NH44 Corridor Monitor</h1>
-      <span class="brand-sub">Delhi to Chandigarh autonomous society driven by Blood (nh44_sim.dll)</span>
+      <span class="brand-sub">Delhi to Chandigarh autonomous society driven by Blood native library</span>
     </div>
     <div class="header-meta">
       <span class="clock-readout" id="clock">Day 1, 08:15</span>
@@ -366,6 +410,65 @@
         <div class="meter-track" role="progressbar" aria-label="Arjun Sharma happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76" id="barHappyWrap">
           <div class="meter-fill" id="barHappy"></div>
         </div>
+      </section>
+
+      <section class="panel" aria-labelledby="nn-heading">
+        <h2 id="nn-heading">
+          <span>Neural MLP &amp; NLOD</span>
+          <span class="nn-badge" id="nnBadge">Tier 0</span>
+        </h2>
+        <table class="kpi-table">
+          <tbody>
+            <tr><td class="label">Model</td><td class="value" id="nnMeta">7,032p (baseline)</td></tr>
+            <tr><td class="label">Predicted action</td><td class="value" id="nnAct">—</td></tr>
+            <tr><td class="label">Inference latency</td><td class="value" id="nnLat">—</td></tr>
+          </tbody>
+        </table>
+        <div class="nn-bars" id="nnBars" aria-label="Top 5 neural action probabilities"></div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="nn-pre active" data-preset="live">Live</button>
+          <button type="button" class="nn-pre" data-preset="threat">Threat</button>
+          <button type="button" class="nn-pre" data-preset="anomaly">Anomaly</button>
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rThreat">
+            <span>Threat level</span>
+            <span class="slider-val" id="vThreat">0.05</span>
+          </label>
+          <input id="rThreat" type="range" min="0" max="1" step="0.05" value="0.05" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rAnomaly">
+            <span>Magic anomaly</span>
+            <span class="slider-val" id="vAnomaly">0.05</span>
+          </label>
+          <input id="rAnomaly" type="range" min="0" max="1" step="0.05" value="0.05" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rCuriosity">
+            <span>Curiosity</span>
+            <span class="slider-val" id="vCuriosity">0.50</span>
+          </label>
+          <input id="rCuriosity" type="range" min="0" max="1" step="0.05" value="0.50" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rCourage">
+            <span>Courage</span>
+            <span class="slider-val" id="vCourage">0.45</span>
+          </label>
+          <input id="rCourage" type="range" min="0" max="1" step="0.05" value="0.45" />
+        </div>
+        <div class="slider-group">
+          <label class="slider-label" for="rDist">
+            <span>Camera distance</span>
+            <span class="slider-val" id="vDist">18 m</span>
+          </label>
+          <input id="rDist" type="range" min="0" max="500" step="5" value="18" />
+        </div>
+        <label class="check-row" for="tImportant">
+          <span>Importance override (NLOD 0)</span>
+          <input id="tImportant" type="checkbox" />
+        </label>
       </section>
 
       <section class="panel" aria-labelledby="lab-heading">
@@ -608,16 +711,118 @@ document.querySelectorAll(".spd").forEach(btn => {
   });
 });
 
+let nnLiveMode = true;
+
+async function sendNeural(forceLive) {
+  if (typeof forceLive === "boolean") nnLiveMode = forceLive;
+  const threat = document.getElementById("rThreat").value;
+  const anomaly = document.getElementById("rAnomaly").value;
+  const curiosity = document.getElementById("rCuriosity").value;
+  const courage = document.getElementById("rCourage").value;
+  const dist = document.getElementById("rDist").value;
+  const imp = document.getElementById("tImportant").checked ? 1 : 0;
+  document.getElementById("vThreat").textContent = Number(threat).toFixed(2);
+  document.getElementById("vAnomaly").textContent = Number(anomaly).toFixed(2);
+  document.getElementById("vCuriosity").textContent = Number(curiosity).toFixed(2);
+  document.getElementById("vCourage").textContent = Number(courage).toFixed(2);
+  document.getElementById("vDist").textContent = Math.round(dist) + " m";
+  await fetch(`/api/neural?live=${nnLiveMode ? 1 : 0}&threat=${threat}&anomaly=${anomaly}&curiosity=${curiosity}&courage=${courage}&dist=${dist}&important=${imp}`);
+}
+
+function setActiveNnPreset(name) {
+  document.querySelectorAll(".nn-pre").forEach(b => {
+    b.classList.toggle("active", b.dataset.preset === name);
+  });
+}
+
+document.querySelectorAll(".nn-pre").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = btn.dataset.preset;
+    setActiveNnPreset(p);
+    if (p === "threat") {
+      document.getElementById("rThreat").value = "0.95";
+      document.getElementById("rAnomaly").value = "0.05";
+      document.getElementById("rCuriosity").value = "0.10";
+      document.getElementById("rCourage").value = "0.10";
+      document.getElementById("tImportant").checked = true;
+      sendNeural(false);
+    } else if (p === "anomaly") {
+      document.getElementById("rThreat").value = "0.05";
+      document.getElementById("rAnomaly").value = "0.90";
+      document.getElementById("rCuriosity").value = "0.95";
+      document.getElementById("rCourage").value = "0.65";
+      document.getElementById("tImportant").checked = true;
+      sendNeural(false);
+    } else {
+      document.getElementById("tImportant").checked = false;
+      sendNeural(true);
+    }
+  });
+});
+
+["rThreat","rAnomaly","rCuriosity","rCourage"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    setActiveNnPreset("");
+    sendNeural(false);
+  });
+});
+["rDist","tImportant"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => sendNeural());
+});
+
+function renderNeural(nn) {
+  if (!nn) return;
+  const badge = document.getElementById("nnBadge");
+  badge.textContent = `Tier ${nn.nlod}${nn.important ? " OVR" : ""}`;
+  badge.classList.toggle("ovr", !!nn.important);
+  document.getElementById("nnMeta").textContent = `${nn.params.toLocaleString()}p (${nn.source})`;
+  document.getElementById("nnAct").textContent = nn.actionName;
+  document.getElementById("nnLat").textContent = `${nn.inferUs.toFixed(1)} µs`;
+
+  const wrap = document.getElementById("nnBars");
+  if (!Array.isArray(nn.top)) return;
+  const frag = document.createDocumentFragment();
+  nn.top.forEach((item, idx) => {
+    const pct = Math.max(0, Math.min(100, item[2] * 100));
+    const row = document.createElement("div");
+    row.className = "nn-bar-row" + (idx === 0 ? " top" : "");
+    const left = document.createElement("div");
+    const label = document.createElement("div");
+    label.textContent = String(item[1]);
+    const track = document.createElement("div");
+    track.className = "nn-bar-track";
+    const fill = document.createElement("div");
+    fill.className = "nn-bar-fill";
+    fill.style.width = pct.toFixed(1) + "%";
+    track.appendChild(fill);
+    left.appendChild(label);
+    left.appendChild(track);
+    const pctEl = document.createElement("div");
+    pctEl.className = "nn-bar-pct";
+    pctEl.textContent = pct.toFixed(1) + "%";
+    row.appendChild(left);
+    row.appendChild(pctEl);
+    frag.appendChild(row);
+  });
+  wrap.replaceChildren(frag);
+}
+
 document.getElementById("btnReset").addEventListener("click", async () => {
   await fetch("/api/reset");
   await sendPolicy();
+  await sendNeural();
 });
 
 async function poll() {
   try {
     const res = await fetch(`/api/tick?dt=${paused ? 0 : dt}&advance=${paused ? 0 : 1}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const d = await res.json();
     lastData = d;
+    if (!paused) {
+      document.getElementById("statusTxt").textContent = "Running";
+      document.getElementById("statusDot").style.background = "#22c55e";
+    }
     document.getElementById("clock").textContent = fmtClock(d.day, d.minute);
     document.getElementById("tickInfo").textContent = `Tick ${d.tickMs.toFixed(3)} ms (ABI v${d.abi})`;
     document.getElementById("sPop").textContent = d.summary.count.toLocaleString();
@@ -640,8 +845,12 @@ async function poll() {
     const pct = Math.max(0, Math.min(100, a.happy));
     document.getElementById("barHappy").style.width = pct + "%";
     document.getElementById("barHappyWrap").setAttribute("aria-valuenow", Math.round(pct));
+    renderNeural(d.neural);
     if (reducedMotion) draw();
-  } catch (e) {}
+  } catch (e) {
+    document.getElementById("statusTxt").textContent = "Disconnected";
+    document.getElementById("statusDot").style.background = "#ef4444";
+  }
   setTimeout(poll, 180);
 }
 

@@ -291,3 +291,155 @@ test "neural mlp reacts to threat vs curiosity" {
     let act_b = nh44_neural_infer_single(f_obs, weights, mut h1, mut h2, mut logits, mut probs)
     assert act_b == NN_ACT_OBSERVE_ANOMALY
 }
+
+priv fn nn_clamp01(v: f32) -> f32 {
+    if v < 0.0 {
+        0.0
+    } else if v > 1.0 {
+        1.0
+    } else {
+        v
+    }
+}
+
+/// Builds the 64-float semantic neural observation vector directly in Blood so Unity,
+/// the live monitor, and future trainers share one single source of truth.
+/// Returns 64 on success, or 0 if out_features is smaller than NN_IN.
+@export("nh44_extract_npc_features")
+pub fn nh44_extract_npc_features(
+    npc: NpcState,
+    policy: PolicyState,
+    threat_override: f32,
+    anomaly_override: f32,
+    curiosity_override: f32,
+    courage: f32,
+    mut out_features: [f32],
+) -> u32 {
+    if out_features.len() < NN_IN {
+        return 0
+    }
+    for i in 0..NN_IN {
+        out_features[i] = 0.0
+    }
+
+    let threat = if threat_override >= 0.0 {
+        nn_clamp01(threat_override)
+    } else if policy.recession_active != 0 {
+        0.30
+    } else {
+        0.05
+    }
+    let fear = if threat_override >= 0.0 {
+        nn_clamp01(threat_override * 0.95)
+    } else if policy.recession_active != 0 {
+        0.35
+    } else {
+        0.05
+    }
+    let curiosity = if curiosity_override >= 0.0 {
+        nn_clamp01(curiosity_override)
+    } else {
+        0.50
+    }
+    let magic = if anomaly_override >= 0.0 {
+        nn_clamp01(anomaly_override)
+    } else {
+        0.05
+    }
+    let corruption = if anomaly_override >= 0.0 {
+        nn_clamp01(anomaly_override * 0.30)
+    } else {
+        0.0
+    }
+    let sal_f = if npc.monthly_salary_inr > 0 { npc.monthly_salary_inr.to_f32() } else { 1.0 }
+    let rent_ratio = (npc.monthly_rent_inr.to_f32() * policy.property_price_mult) / sal_f
+    let reserve_stress = if npc.bank_balance_inr < 100000 { 0.45 } else { 0.10 }
+
+    out_features[0] = nn_clamp01(npc.hunger / 100.0)
+    out_features[1] = nn_clamp01(1.0 - npc.energy / 100.0)
+    out_features[2] = 0.90
+    out_features[8] = fear
+    out_features[10] = nn_clamp01(npc.happiness / 100.0)
+    out_features[11] = curiosity
+    out_features[16] = 0.15
+    out_features[17] = 0.65
+    out_features[18] = nn_clamp01(courage)
+    out_features[19] = 0.60
+    out_features[24] = threat
+    out_features[44] = nn_clamp01(rent_ratio + reserve_stress)
+    out_features[50] = magic
+    out_features[51] = corruption
+    out_features[58] = if npc.activity == ACT_WORKING { 0.70 } else { 0.30 }
+
+    NN_IN.to_u32()
+}
+
+/// Buckets NPC distances and importance flags into NLOD tiers 0..3 inside Blood.
+/// out_counts must have length >= 4. Returns the number of NPCs classified.
+@export("nh44_nlod_count_tiers")
+pub fn nh44_nlod_count_tiers(
+    distances: [f32],
+    important_flags: [u32],
+    mut out_counts: [u32],
+) -> u32 {
+    if out_counts.len() < 4 {
+        return 0
+    }
+    for t in 0..4 {
+        out_counts[t] = 0
+    }
+    let count = if distances.len() < important_flags.len() {
+        distances.len()
+    } else {
+        important_flags.len()
+    }
+    for i in 0..count {
+        let tier = nh44_nlod_tier(distances[i], important_flags[i])
+        let idx = tier.to_u64()
+        out_counts[idx] = out_counts[idx] + 1
+    }
+    count.to_u32()
+}
+
+test "extract npc features drives neural mlp" {
+    let arjun = make_arjun(0)
+    let policy = PolicyState {
+        fuel_price_mult: 1.0,
+        property_price_mult: 1.0,
+        expressway_speed_mult: 1.0,
+        karnal_it_park: 0,
+        recession_active: 0,
+        reserved: 0,
+    }
+    let features = Vec.filled<f32>(NN_IN, 0.0)
+    let written = nh44_extract_npc_features(arjun, policy, 0.95, 0.05, 0.10, 0.10, mut features)
+    assert written == 64
+
+    let weights = Vec.filled<f32>(NN_TOTAL_PARAMS, 0.0)
+    let ok = nh44_neural_init_baseline_weights(mut weights)
+    assert ok == 7032
+    let h1 = Vec.filled<f32>(NN_H1, 0.0)
+    let h2 = Vec.filled<f32>(NN_H2, 0.0)
+    let logits = Vec.filled<f32>(NN_OUT, 0.0)
+    let probs = Vec.filled<f32>(NN_OUT, 0.0)
+    let act = nh44_neural_infer_single(features, weights, mut h1, mut h2, mut logits, mut probs)
+    assert act == NN_ACT_FLEE
+}
+
+test "nlod count tiers buckets crowd with override" {
+    let dists = Vec.filled<f32>(4, 0.0)
+    dists[0] = 10.0
+    dists[1] = 60.0
+    dists[2] = 200.0
+    dists[3] = 500.0
+    let flags = Vec.filled<u32>(4, 0)
+    flags[3] = 1
+    let counts = Vec.filled<u32>(4, 0)
+    let n = nh44_nlod_count_tiers(dists, flags, mut counts)
+    assert n == 4
+    assert counts[0] == 2
+    assert counts[1] == 1
+    assert counts[2] == 1
+    assert counts[3] == 0
+}
+
