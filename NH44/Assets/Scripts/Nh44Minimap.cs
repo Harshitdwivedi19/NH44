@@ -20,6 +20,7 @@ namespace NH44
         private string _balanceText = "2,500 MC";
         private string _questText = "Visit Ember Chai Cart";
         private string _statusText = "";
+        private string _promptText = "";
         private bool _visible = true;
         private bool _fullMapOpen;
         private bool _rotateWithCamera = true;
@@ -50,12 +51,15 @@ namespace NH44
             BakeCityMapTexture();
         }
 
-        public void UpdateHudData(string clockText, string balanceText, string questText, string statusText)
+        public void SetTrackedTarget(Transform target) => _player = target;
+
+        public void UpdateHudData(string clockText, string balanceText, string questText, string statusText, string promptText = "")
         {
             _clockText = clockText;
             _balanceText = balanceText;
             _questText = questText;
             _statusText = statusText;
+            _promptText = promptText;
         }
 
         private void Update()
@@ -207,7 +211,22 @@ namespace NH44
             if (_fullMapOpen)
                 DrawFullMapOverlay();
             else
+            {
                 DrawCornerMinimap();
+                DrawCenterPrompt();
+            }
+        }
+
+        private void DrawCenterPrompt()
+        {
+            if (string.IsNullOrEmpty(_promptText)) return;
+            float w = 290f;
+            float h = 30f;
+            float x = (Screen.width - w) * 0.5f;
+            float y = Screen.height - 62f;
+            DrawSolidRect(new Rect(x, y, w, h), new Color(0.04f, 0.06f, 0.09f, 0.84f));
+            DrawBorder(new Rect(x, y, w, h), new Color(0.98f, 0.72f, 0.22f, 0.75f), 1.5f);
+            GUI.Label(new Rect(x, y, w, h), _promptText, _centerStyle);
         }
 
         private void DrawTopRightStatus()

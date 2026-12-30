@@ -44,6 +44,7 @@ namespace NH44
         private CityLayoutData _city;
         private Transform _root;
         private ThirdPersonMotor _playerMotor;
+        private CityActorRig _heroRig;
         private Camera _cam;
         private Nh44Minimap _minimap;
         private Transform _anomalyOrb;
@@ -53,6 +54,20 @@ namespace NH44
         private readonly List<(Transform tr, TrafficLane lane, float t, float speed)> _vehicles =
             new List<(Transform, TrafficLane, float, float)>();
         private readonly List<Transform> _trafficTransforms = new List<Transform>();
+        private readonly List<Nh44DrivableCar> _drivableCars = new List<Nh44DrivableCar>();
+        private Nh44DrivableCar _activeCar;
+        private Nh44DrivableCar _nearbyCar;
+
+        private struct PedestrianAgent
+        {
+            public CityActorRig Rig;
+            public Vector3 Start;
+            public Vector3 End;
+            public float Speed;
+            public bool HeadingToEnd;
+            public float WaitTimer;
+        }
+        private readonly List<PedestrianAgent> _pedestrians = new List<PedestrianAgent>();
 
         // Camera orbit state (GTA-style smooth over-the-shoulder)
         private float _camYaw = 8f;
@@ -70,6 +85,7 @@ namespace NH44
             SetupAtmosphere();
             _city = CityLayoutData.BuildKeshvara(KeshvaraVerticalSliceDescriptor.DistrictCenterZ);
             BuildKeshvaraCity();
+            SpawnPedestrians();
             SetupPlayerAndCamera();
             SpawnTraffic();
             SetupMinimap();
@@ -445,11 +461,98 @@ namespace NH44
                 crown.GetComponent<Renderer>().sharedMaterial = (i % 2 == 0) ? foliageA : foliageB;
             }
 
-            // 9. Parked Vahan Sedans along curbs
+            // 9. Parked drivable Vahan Sedans along curbs
             for (int i = 0; i < _city.ParkedCarSpots.Count; i++)
             {
                 var pose = _city.ParkedCarSpots[i];
-                SpawnVehicleVisual($"Parked_Vahan_{i}", pose.position, pose.rotation, false);
+                Transform carTr = SpawnVehicleVisual($"Parked_Vahan_{i}", pose.position, pose.rotation, false);
+                var drive = carTr.gameObject.AddComponent<Nh44DrivableCar>();
+                _drivableCars.Add(drive);
+            }
+
+            // 10. Warm dusk point-light pools around hero social hubs
+            AddWarmLight("Light_ChaiCart", chaiPos + new Vector3(0.4f, 2.8f, 0f), new Color(1f, 0.72f, 0.35f), 11f, 3.2f);
+            AddWarmLight("Light_CopperHearth", hearthPos + new Vector3(6.5f, 3.6f, 0f), new Color(1f, 0.68f, 0.30f), 16f, 3.5f);
+            AddWarmLight("Light_Bazaar_N", bazaarCenter + new Vector3(0f, 4.5f, 10f), new Color(1f, 0.78f, 0.46f), 18f, 2.8f);
+            AddWarmLight("Light_Bazaar_S", bazaarCenter + new Vector3(0f, 4.5f, -10f), new Color(1f, 0.78f, 0.46f), 18f, 2.8f);
+            AddWarmLight("Light_Anomaly", anomPos + new Vector3(0f, 5.2f, 0f), new Color(0.68f, 0.30f, 1f), 22f, 4.0f);
+        }
+
+        private void AddWarmLight(string name, Vector3 pos, Color col, float range, float intensity)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root, false);
+            go.transform.position = pos;
+            var lt = go.AddComponent<Light>();
+            lt.type = LightType.Point;
+            lt.color = col;
+            lt.range = range;
+            lt.intensity = intensity;
+            lt.shadows = LightShadows.None;
+        }
+
+        private void SpawnPedestrians()
+        {
+            float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
+            Color[] tops =
+            {
+                new Color(0.76f, 0.30f, 0.22f),
+                new Color(0.16f, 0.48f, 0.46f),
+                new Color(0.86f, 0.58f, 0.18f),
+                new Color(0.32f, 0.44f, 0.62f),
+                new Color(0.62f, 0.26f, 0.42f),
+                new Color(0.38f, 0.54f, 0.34f),
+                new Color(0.78f, 0.74f, 0.66f)
+            };
+            Color[] pants =
+            {
+                new Color(0.16f, 0.18f, 0.22f),
+                new Color(0.24f, 0.22f, 0.20f),
+                new Color(0.18f, 0.25f, 0.34f),
+                new Color(0.32f, 0.26f, 0.22f)
+            };
+            Color skin = new Color(0.66f, 0.48f, 0.36f);
+            Color hair = new Color(0.10f, 0.08f, 0.07f);
+
+            // West & East sidewalk strollers + Central Bazaar browsers
+            (Vector3 a, Vector3 b)[] routes =
+            {
+                (new Vector3(-21.0f, 0.20f, cz - 78f), new Vector3(-21.0f, 0.20f, cz - 14f)),
+                (new Vector3(-19.5f, 0.20f, cz - 10f), new Vector3(-19.5f, 0.20f, cz + 48f)),
+                (new Vector3(-20.4f, 0.20f, cz + 42f), new Vector3(-20.4f, 0.20f, cz + 96f)),
+                (new Vector3(-21.1f, 0.20f, cz - 125f), new Vector3(-21.1f, 0.20f, cz - 62f)),
+                (new Vector3(19.6f, 0.20f, cz - 88f), new Vector3(19.6f, 0.20f, cz - 18f)),
+                (new Vector3(20.8f, 0.20f, cz - 14f), new Vector3(20.8f, 0.20f, cz + 56f)),
+                (new Vector3(20.1f, 0.20f, cz + 44f), new Vector3(20.1f, 0.20f, cz + 104f)),
+                (new Vector3(36f, 0.16f, cz - 30f), new Vector3(36f, 0.16f, cz + 8f)),
+                (new Vector3(45f, 0.16f, cz + 6f), new Vector3(45f, 0.16f, cz - 28f)),
+                (new Vector3(40f, 0.16f, cz - 24f), new Vector3(40f, 0.16f, cz + 4f)),
+                (new Vector3(-31f, 0.16f, cz - 22f), new Vector3(-31f, 0.16f, cz - 4f)),
+                (new Vector3(-26f, 0.16f, cz - 6f), new Vector3(-42f, 0.16f, cz - 6f))
+            };
+
+            for (int i = 0; i < routes.Length; i++)
+            {
+                var r = routes[i];
+                var rig = CityActorRig.Build(
+                    _root,
+                    $"NPC_Citizen_{i}",
+                    tops[i % tops.Length],
+                    pants[i % pants.Length],
+                    skin,
+                    hair,
+                    false);
+                float startT = (i * 0.29f) % 1f;
+                rig.Root.position = Vector3.Lerp(r.a, r.b, startT);
+                _pedestrians.Add(new PedestrianAgent
+                {
+                    Rig = rig,
+                    Start = r.a,
+                    End = r.b,
+                    Speed = 1.25f + (i % 4) * 0.22f,
+                    HeadingToEnd = (i % 2) == 0,
+                    WaitTimer = 0f
+                });
             }
         }
 
@@ -503,20 +606,21 @@ namespace NH44
             float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
             var playerGo = new GameObject("Player_Hero");
             playerGo.transform.SetParent(_root, false);
-            playerGo.transform.position = new Vector3(-21.2f, 0.22f, cz - 44f);
+            playerGo.transform.position = new Vector3(-20.6f, 0.20f, cz - 41.5f);
 
             var cc = playerGo.AddComponent<CharacterController>();
             cc.height = 1.8f;
             cc.center = new Vector3(0f, 0.9f, 0f);
             cc.radius = 0.35f;
 
-            var vis = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            vis.name = "HeroBody";
-            vis.transform.SetParent(playerGo.transform, false);
-            vis.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            vis.transform.localScale = new Vector3(0.72f, 0.88f, 0.72f);
-            Destroy(vis.GetComponent<Collider>());
-            vis.GetComponent<Renderer>().sharedMaterial = Palette.MakeLitMaterial("M_HeroGold", Palette.ArjunGold, 0.4f);
+            _heroRig = CityActorRig.Build(
+                playerGo.transform,
+                "HeroRig",
+                new Color(0.14f, 0.40f, 0.56f),   // deep corridor teal-blue jacket
+                new Color(0.16f, 0.17f, 0.20f),   // charcoal trousers
+                new Color(0.66f, 0.48f, 0.36f),   // warm skin tone
+                new Color(0.09f, 0.08f, 0.07f),   // dark hair
+                true);
 
             _playerMotor = playerGo.AddComponent<ThirdPersonMotor>();
             _cam = Camera.main;
@@ -575,6 +679,26 @@ namespace NH44
                 if (kb.f5Key.wasPressedThisFrame) SaveNow();
                 if (kb.f9Key.wasPressedThisFrame) LoadNow();
 
+                // Enter / exit nearby Vahan Sedan with [F]
+                if (kb.fKey.wasPressedThisFrame)
+                {
+                    if (_activeCar != null)
+                    {
+                        _activeCar.SetOccupied(false);
+                        _playerMotor.transform.position = _activeCar.GetExitPosition();
+                        _playerMotor.gameObject.SetActive(true);
+                        _activeCar = null;
+                        if (_minimap != null) _minimap.SetTrackedTarget(_playerMotor.transform);
+                    }
+                    else if (_nearbyCar != null)
+                    {
+                        _activeCar = _nearbyCar;
+                        _activeCar.SetOccupied(true);
+                        _playerMotor.gameObject.SetActive(false);
+                        if (_minimap != null) _minimap.SetTrackedTarget(_activeCar.transform);
+                    }
+                }
+
                 // Camera orbit (Q/E or Right Mouse drag) + scroll zoom
                 if (kb.qKey.isPressed) _camYaw -= 78f * dt;
                 if (kb.eKey.isPressed) _camYaw += 78f * dt;
@@ -588,33 +712,107 @@ namespace NH44
                     }
                     float scroll = mouse.scroll.ReadValue().y;
                     if (Mathf.Abs(scroll) > 0.01f)
-                        _camDist = Mathf.Clamp(_camDist - scroll * 0.008f, 4.2f, 16f);
+                        _camDist = Mathf.Clamp(_camDist - scroll * 0.008f, 4.0f, 16f);
                 }
 
-                // Freeze movement while full-city map is open
-                if (_minimap == null || !_minimap.IsFullMapOpen)
+                bool mapClosed = _minimap == null || !_minimap.IsFullMapOpen;
+                if (_activeCar != null)
                 {
-                    Vector2 move = Vector2.zero;
-                    if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
-                    if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
-                    if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
-                    if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
-                    _playerMotor.TickMove(move, _cam != null ? _cam.transform : null, kb.leftShiftKey.isPressed, kb.leftCtrlKey.isPressed, dt);
+                    float throttle = 0f;
+                    float steer = 0f;
+                    if (mapClosed)
+                    {
+                        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) throttle += 1f;
+                        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) throttle -= 1f;
+                        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) steer += 1f;
+                        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) steer -= 1f;
+                    }
+                    _activeCar.TickDrive(throttle, steer, kb.spaceKey.isPressed, dt);
+                    if (_cam != null)
+                    {
+                        float targetYaw = _activeCar.transform.eulerAngles.y;
+                        _camYaw = Mathf.LerpAngle(_camYaw, targetYaw, Mathf.Clamp01(dt * 4.5f));
+                        Quaternion rot = Quaternion.Euler(Mathf.Max(14f, _camPitch), _camYaw, 0f);
+                        Vector3 pivot = _activeCar.transform.position + Vector3.up * 1.4f;
+                        Vector3 desired = pivot + rot * new Vector3(0f, 0.9f, -Mathf.Max(7.5f, _camDist));
+                        _cam.transform.position = Vector3.Lerp(_cam.transform.position, desired, Mathf.Clamp01(dt * 9f));
+                        _cam.transform.LookAt(pivot + _activeCar.transform.forward * 4f);
+                    }
                 }
-
-                if (_cam != null)
+                else
                 {
-                    Quaternion rot = Quaternion.Euler(_camPitch, _camYaw, 0f);
-                    Vector3 pivot = _playerMotor.transform.position + Vector3.up * 1.65f;
-                    Vector3 desired = pivot + rot * new Vector3(0.45f, 0.35f, -_camDist);
-                    _cam.transform.position = Vector3.Lerp(_cam.transform.position, desired, Mathf.Clamp01(dt * 10f));
-                    _cam.transform.LookAt(pivot + rot * new Vector3(0.45f, 0f, 3.0f));
+                    if (mapClosed)
+                    {
+                        Vector2 move = Vector2.zero;
+                        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
+                        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
+                        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
+                        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
+                        _playerMotor.TickMove(move, _cam != null ? _cam.transform : null, kb.leftShiftKey.isPressed, kb.leftCtrlKey.isPressed, dt);
+                    }
+
+                    if (_heroRig != null)
+                        _heroRig.Animate(_playerMotor.PlanarSpeed, _playerMotor.IsCrouching, dt);
+
+                    if (_cam != null)
+                    {
+                        Quaternion rot = Quaternion.Euler(_camPitch, _camYaw, 0f);
+                        Vector3 pivot = _playerMotor.transform.position + Vector3.up * 1.55f;
+                        Vector3 desired = pivot + rot * new Vector3(0.42f, 0.30f, -_camDist);
+                        _cam.transform.position = Vector3.Lerp(_cam.transform.position, desired, Mathf.Clamp01(dt * 10f));
+                        _cam.transform.LookAt(pivot + rot * new Vector3(0.42f, 0f, 3.0f));
+                    }
+
+                    // Find closest parked sedan for [F] prompt
+                    _nearbyCar = null;
+                    float bestDist = 4.2f;
+                    for (int i = 0; i < _drivableCars.Count; i++)
+                    {
+                        float d = Vector3.Distance(_playerMotor.transform.position, _drivableCars[i].transform.position);
+                        if (d < bestDist)
+                        {
+                            bestDist = d;
+                            _nearbyCar = _drivableCars[i];
+                        }
+                    }
                 }
 
-                _streaming.GatherRequests(_playerMotor.transform.position, _playerMotor.transform.forward * _playerMotor.PlanarSpeed, _streamBuf);
-                float distToAnom = _anomalyOrb != null ? Vector3.Distance(_playerMotor.transform.position, _anomalyOrb.position) : 999f;
+                Vector3 trackPos = _activeCar != null ? _activeCar.transform.position : _playerMotor.transform.position;
+                Vector3 trackFwd = _activeCar != null ? _activeCar.transform.forward * _activeCar.CurrentSpeedMps : _playerMotor.transform.forward * _playerMotor.PlanarSpeed;
+                _streaming.GatherRequests(trackPos, trackFwd, _streamBuf);
+                float distToAnom = _anomalyOrb != null ? Vector3.Distance(trackPos, _anomalyOrb.position) : 999f;
                 _currentNpcTier = _aiLod.Evaluate(_currentNpcTier, distToAnom, false);
                 if (distToAnom < 14f) _quest.CompleteObjective("obj.inspect_anomaly");
+            }
+
+            // Walking pedestrians on sidewalks & bazaar plaza
+            for (int i = 0; i < _pedestrians.Count; i++)
+            {
+                var p = _pedestrians[i];
+                if (p.WaitTimer > 0f)
+                {
+                    p.WaitTimer -= dt;
+                    p.Rig.Animate(0f, false, dt);
+                }
+                else
+                {
+                    Vector3 target = p.HeadingToEnd ? p.End : p.Start;
+                    Vector3 to = target - p.Rig.Root.position;
+                    to.y = 0f;
+                    if (to.magnitude < 0.45f)
+                    {
+                        p.HeadingToEnd = !p.HeadingToEnd;
+                        p.WaitTimer = 1.4f;
+                    }
+                    else
+                    {
+                        Vector3 dir = to.normalized;
+                        p.Rig.Root.position += dir * (p.Speed * dt);
+                        p.Rig.Root.rotation = Quaternion.Slerp(p.Rig.Root.rotation, Quaternion.LookRotation(dir, Vector3.up), Mathf.Clamp01(dt * 8f));
+                        p.Rig.Animate(p.Speed, false, dt);
+                    }
+                }
+                _pedestrians[i] = p;
             }
 
             // Left-hand traffic loop
@@ -639,11 +837,15 @@ namespace NH44
             {
                 int h = ((int)_clock.MinuteOfDay / 60) % 24;
                 int m = (int)_clock.MinuteOfDay % 60;
+                string prompt = _activeCar != null
+                    ? $"{_activeCar.SpeedKmh:0} km/h  •  [Space] Brake  •  [F] Exit"
+                    : (_nearbyCar != null ? "[F] Drive Vahan Sedan" : "");
                 _minimap.UpdateHudData(
                     $"Day {_clock.Day} • {h:00}:{m:00}",
                     FictionalNamingRegistry.FormatCurrency(_economy.BalanceMc),
                     $"Objective: {_quest.Status} — Ember Chai Cart",
-                    _lastStatus);
+                    _lastStatus,
+                    prompt);
             }
         }
 
