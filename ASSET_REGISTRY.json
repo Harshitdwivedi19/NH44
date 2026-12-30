@@ -294,6 +294,20 @@
       "ai_generated": false,
       "quality_class": "Production-approved",
       "review_status": "approved_cc0"
+    },
+    {
+      "asset_id": "shader.nh44_character_rim",
+      "path": "NH44/Assets/Resources/NH44/Nh44CharacterRim.shader",
+      "creator": "NH44 Project Team",
+      "source": "Original URP HLSL shader (Fresnel rim, rain wetness, clear coat, cloth wrap SSS)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Gameplay-ready",
+      "review_status": "pending_urp_compile_check"
     }
   ]
 }

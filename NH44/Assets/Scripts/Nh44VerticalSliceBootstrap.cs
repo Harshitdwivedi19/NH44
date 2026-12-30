@@ -60,6 +60,7 @@ namespace NH44
         private ThirdPersonMotor _playerMotor;
         private CityActorRig _heroRig;
         private Transform _heroModelRoot;
+        private Transform _heroContactShadow;
         private Transform _boneHips, _boneChest, _boneUpLegL, _boneUpLegR, _boneLowLegL, _boneLowLegR, _boneUpArmL, _boneUpArmR;
         private Quaternion _restHips, _restChest, _restUpLegL, _restUpLegR, _restLowLegL, _restLowLegR, _restUpArmL, _restUpArmR;
         private float _heroAnimPhase;
@@ -801,6 +802,8 @@ namespace NH44
                 _heroModelRoot.localPosition = Vector3.zero;
                 _heroModelRoot.localRotation = Quaternion.identity;
 
+                ApplyHeroRimMaterials(_heroModelRoot);
+
                 // Cache Blender armature bones for procedural locomotion while waiting for mocap Animator
                 _boneHips = FindBone(_heroModelRoot, "Hips");
                 _boneChest = FindBone(_heroModelRoot, "Chest");
@@ -832,6 +835,7 @@ namespace NH44
             }
 
             _playerMotor = playerGo.AddComponent<ThirdPersonMotor>();
+            _heroContactShadow = BuildHeroContactShadow(playerGo.transform);
             _cam = Camera.main;
             if (_cam != null)
             {
@@ -1095,6 +1099,110 @@ namespace NH44
             {
                 _lastStatus = $"Load Failed: {err}";
             }
+        }
+
+        private void ApplyHeroRimMaterials(Transform heroRoot)
+        {
+            Shader rimShader = Shader.Find("NH44/Character Rim");
+            if (rimShader == null) return;
+
+            var cache = new Dictionary<string, Material>();
+            Material GetMat(string key, Color baseCol, float smooth, float metal, float wet, float rimStr, Color rimCol, float wrap, float bump)
+            {
+                if (cache.TryGetValue(key, out Material existing)) return existing;
+                var m = new Material(rimShader) { name = "M_HeroRim_" + key };
+                m.SetColor("_BaseColor", baseCol);
+                m.SetFloat("_Smoothness", smooth);
+                m.SetFloat("_Metallic", metal);
+                m.SetFloat("_Wetness", wet);
+                m.SetFloat("_RimPower", 2.9f);
+                m.SetFloat("_RimStrength", rimStr);
+                m.SetColor("_RimColor", rimCol);
+                m.SetFloat("_WrapSSS", wrap);
+                if (plasterNormal != null && bump > 0f)
+                {
+                    m.SetTexture("_BumpMap", plasterNormal);
+                    m.SetTextureScale("_BumpMap", new Vector2(4f, 4f));
+                    m.SetFloat("_BumpScale", bump);
+                }
+                cache[key] = m;
+                return m;
+            }
+
+            Color coolRim = new Color(0.68f, 0.84f, 1.0f);
+            Color warmRim = new Color(1.0f, 0.82f, 0.58f);
+
+            foreach (var r in heroRoot.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name;
+                if (n.Contains("Bottle") && !n.Contains("Cap"))
+                    r.sharedMaterial = GetMat("Steel", new Color(0.76f, 0.79f, 0.82f), 0.82f, 0.90f, 0.50f, 1.05f, coolRim, 0.0f, 0.0f);
+                else if (n.Contains("Buckle"))
+                    r.sharedMaterial = GetMat("Steel", new Color(0.76f, 0.79f, 0.82f), 0.82f, 0.90f, 0.50f, 1.05f, coolRim, 0.0f, 0.0f);
+                else if (n.Contains("Reflect") || n.Contains("Accent") || n.Contains("Stripe") || n.Contains("Heel") || n.Contains("Cap"))
+                    r.sharedMaterial = GetMat("Ochre", new Color(0.92f, 0.52f, 0.10f), 0.52f, 0.10f, 0.40f, 0.90f, warmRim, 0.25f, 0.12f);
+                else if (n.Contains("Hood") || n.Contains("Collar") || n.Contains("Shirt"))
+                    r.sharedMaterial = GetMat("HoodStone", new Color(0.82f, 0.74f, 0.60f), 0.16f, 0.0f, 0.35f, 0.78f, warmRim, 0.42f, 0.24f);
+                else if (n.Contains("Yoke") || n.Contains("Hem") || n.Contains("Cuff"))
+                    r.sharedMaterial = GetMat("JacketTrim", new Color(0.09f, 0.31f, 0.38f), 0.58f, 0.08f, 0.65f, 0.95f, coolRim, 0.12f, 0.22f);
+                else if (n.Contains("Jacket") || n.Contains("Torso") || n.Contains("UpperArm"))
+                    r.sharedMaterial = GetMat("Jacket", new Color(0.06f, 0.22f, 0.29f), 0.54f, 0.06f, 0.62f, 0.92f, coolRim, 0.10f, 0.26f);
+                else if (n.Contains("Leather") || n.Contains("Belt") || n.Contains("CompStrap") || n.Contains("GrabLoop") || n.Contains("Sternum") || n.Contains("CargoFlap"))
+                    r.sharedMaterial = GetMat("Leather", new Color(0.22f, 0.12f, 0.07f), 0.50f, 0.08f, 0.48f, 0.72f, warmRim, 0.05f, 0.22f);
+                else if (n.Contains("Pack") || n.Contains("Backpack"))
+                    r.sharedMaterial = GetMat("PackCanvas", new Color(0.21f, 0.19f, 0.17f), 0.18f, 0.0f, 0.52f, 0.70f, coolRim, 0.08f, 0.30f);
+                else if (n.Contains("Sole"))
+                    r.sharedMaterial = GetMat("Sole", new Color(0.88f, 0.86f, 0.80f), 0.28f, 0.0f, 0.40f, 0.55f, coolRim, 0.08f, 0.18f);
+                else if (n.Contains("Shoe"))
+                    r.sharedMaterial = GetMat("Shoe", new Color(0.16f, 0.17f, 0.20f), 0.44f, 0.05f, 0.48f, 0.65f, coolRim, 0.05f, 0.18f);
+                else if (n.Contains("Hair") || n.Contains("Eye") || n.Contains("Brow"))
+                    r.sharedMaterial = GetMat("Hair", new Color(0.06f, 0.05f, 0.045f), 0.62f, 0.05f, 0.65f, 1.05f, coolRim, 0.0f, 0.10f);
+                else if (n.Contains("Head") || n.Contains("Neck") || n.Contains("Ear") || n.Contains("Nose") || n.Contains("Forearm") || n.Contains("Hand"))
+                    r.sharedMaterial = GetMat("Skin", new Color(0.62f, 0.42f, 0.30f), 0.36f, 0.0f, 0.25f, 0.55f, warmRim, 0.35f, 0.0f);
+                else
+                    r.sharedMaterial = GetMat("CargoPants", new Color(0.15f, 0.17f, 0.15f), 0.16f, 0.0f, 0.45f, 0.60f, coolRim, 0.08f, 0.28f);
+            }
+        }
+
+        private static Transform BuildHeroContactShadow(Transform parent)
+        {
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit == null) return null;
+            const int s = 64;
+            var tex = new Texture2D(s, s, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp };
+            float r = s * 0.5f;
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    float dx = (x + 0.5f - r) / r;
+                    float dy = (y + 0.5f - r) / r;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - d);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a * 0.62f));
+                }
+            }
+            tex.Apply();
+
+            var mat = new Material(unlit);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetInt("_ZWrite", 0);
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 8;
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", new Color(0f, 0f, 0f, 0.55f));
+
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = "HeroContactShadow";
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+            q.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            q.transform.localScale = new Vector3(0.95f, 0.95f, 1f);
+            Destroy(q.GetComponent<Collider>());
+            q.GetComponent<Renderer>().sharedMaterial = mat;
+            return q.transform;
         }
 
         private static void ApplyScannedTex(Material mat, Texture2D baseTex, Texture2D normalTex, Vector2 tiling, float smoothness, float bumpScale, Color tint)
