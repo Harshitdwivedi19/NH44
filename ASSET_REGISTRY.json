@@ -308,6 +308,34 @@
       "ai_generated": false,
       "quality_class": "Gameplay-ready",
       "review_status": "pending_urp_compile_check"
+    },
+    {
+      "asset_id": "shader.nh44_reservoir_water",
+      "path": "NH44/Assets/Resources/NH44/Nh44ReservoirWater.shader",
+      "creator": "NH44 Project Team",
+      "source": "Original URP HLSL shader (dual waves, rain ripples, caustics, Fresnel reflection, anomaly glow)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Gameplay-ready",
+      "review_status": "pending_urp_compile_check"
+    },
+    {
+      "asset_id": "shader.nh44_foliage_wind",
+      "path": "NH44/Assets/Resources/NH44/Nh44FoliageWind.shader",
+      "creator": "NH44 Project Team",
+      "source": "Original URP HLSL shader (vertex wind sway, SSS backlight translucency, Fresnel rim)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Gameplay-ready",
+      "review_status": "pending_urp_compile_check"
     }
   ]
 }

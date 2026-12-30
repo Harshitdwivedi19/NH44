@@ -70,6 +70,7 @@ namespace NH44
         private Transform _anomalyOrb;
         private Transform _anomalyRing;
         private Transform _rainFollow;
+        private ParticleSystem _tireSpray;
         private Material _skyMat;
         private Texture2D _weatherTex;
         private readonly List<(Transform tr, TrafficLane lane, float t, float speed)> _vehicles =
@@ -364,6 +365,12 @@ namespace NH44
             var concreteMat = _mats.ConcreteTrim;
             var medianGrassMat = _mats.FoliageA;
             var waterMat = _mats.ReservoirWater;
+            Shader resWaterShader = Shader.Find("NH44/Reservoir Water");
+            if (resWaterShader != null)
+            {
+                waterMat = new Material(resWaterShader) { name = "M_ReservoirWater_FX" };
+                waterMat.SetVector("_AnomalyPos", new Vector4(44f, 0.4f, cz + 72f, 1f));
+            }
             var windowLitMat = _mats.WindowLit;
             var windowDarkMat = _mats.WindowDark;
             var metalMat = _mats.DarkMetal;
@@ -373,6 +380,24 @@ namespace NH44
             var foliageA = _mats.FoliageA;
             var foliageB = _mats.FoliageB;
             var foliageDark = _mats.FoliageDark;
+            Shader windShader = Shader.Find("NH44/Foliage Wind");
+            if (windShader != null)
+            {
+                foliageA = new Material(windShader) { name = "M_FoliageWind_Neem" };
+                foliageA.SetColor("_BaseColor", new Color(0.20f, 0.33f, 0.16f));
+                foliageA.SetFloat("_WindSpeed", 1.35f);
+                foliageA.SetFloat("_WindStrength", 0.10f);
+
+                foliageB = new Material(windShader) { name = "M_FoliageWind_Euc" };
+                foliageB.SetColor("_BaseColor", new Color(0.24f, 0.38f, 0.22f));
+                foliageB.SetFloat("_WindSpeed", 1.65f);
+                foliageB.SetFloat("_WindStrength", 0.13f);
+
+                foliageDark = new Material(windShader) { name = "M_FoliageWind_Shade" };
+                foliageDark.SetColor("_BaseColor", new Color(0.13f, 0.24f, 0.12f));
+                foliageDark.SetFloat("_WindSpeed", 1.15f);
+                foliageDark.SetFloat("_WindStrength", 0.08f);
+            }
             var recessMat = _mats.StorefrontRecess;
             var anomMat = Palette.MakeEmissiveMaterial("M_AnomalyCore", new Color(0.35f, 0.12f, 0.65f), new Color(0.62f, 0.22f, 0.98f), 1.35f);
             var gantrySignMat = Palette.MakeLitMaterial("M_HighwayGreen", Palette.HighwayGreen, 0.22f);
@@ -836,6 +861,7 @@ namespace NH44
 
             _playerMotor = playerGo.AddComponent<ThirdPersonMotor>();
             _heroContactShadow = BuildHeroContactShadow(playerGo.transform);
+            _tireSpray = BuildTireSpray();
             _cam = Camera.main;
             if (_cam != null)
             {
@@ -1055,6 +1081,20 @@ namespace NH44
                 float spd = _activeCar != null ? _activeCar.CurrentSpeedMps : 0f;
                 _atmosphere.TickDynamicEffects(viewer, Mathf.Abs(spd));
             }
+            if (_tireSpray != null)
+            {
+                var emit = _tireSpray.emission;
+                if (_activeCar != null && Mathf.Abs(_activeCar.CurrentSpeedMps) > 3.0f)
+                {
+                    _tireSpray.transform.position = _activeCar.transform.position - _activeCar.transform.forward * 2.1f + Vector3.up * 0.25f;
+                    _tireSpray.transform.rotation = Quaternion.LookRotation(-_activeCar.transform.forward, Vector3.up);
+                    emit.rateOverTime = Mathf.Clamp(Mathf.Abs(_activeCar.CurrentSpeedMps) * 4.5f, 8f, 65f);
+                }
+                else
+                {
+                    emit.rateOverTime = 0f;
+                }
+            }
 
             if (_minimap != null)
             {
@@ -1162,6 +1202,41 @@ namespace NH44
                 else
                     r.sharedMaterial = GetMat("CargoPants", new Color(0.15f, 0.17f, 0.15f), 0.16f, 0.0f, 0.45f, 0.60f, coolRim, 0.08f, 0.28f);
             }
+        }
+
+        private ParticleSystem BuildTireSpray()
+        {
+            var go = new GameObject("VFX_TireSpray");
+            go.transform.SetParent(_root, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.55f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 3.2f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.55f);
+            main.startColor = new Color(0.80f, 0.85f, 0.90f, 0.22f);
+            main.maxParticles = 96;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emit = ps.emission;
+            emit.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(1.6f, 0.15f, 0.2f);
+            var rend = go.GetComponent<ParticleSystemRenderer>();
+            Shader unlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (unlit != null)
+            {
+                var mat = new Material(unlit);
+                mat.SetFloat("_Surface", 1f);
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetInt("_ZWrite", 0);
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetColor("_BaseColor", new Color(0.82f, 0.87f, 0.92f, 0.22f));
+                rend.sharedMaterial = mat;
+            }
+            return ps;
         }
 
         private static Transform BuildHeroContactShadow(Transform parent)
