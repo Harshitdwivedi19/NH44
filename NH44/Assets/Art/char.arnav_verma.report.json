@@ -3,15 +3,37 @@
   "blender_version": "5.3.1",
   "unit_system": "METRIC",
   "scale_length": 1.0,
-  "mesh_count": 44,
-  "total_triangles": 5256,
+  "mesh_count": 63,
+  "total_triangles": 7180,
   "max_triangles": 15000,
   "errors": [],
   "warnings": [],
   "meshes": [
     {
       "name": "Torso_Jacket",
-      "triangles": 236,
+      "triangles": 276,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Jacket_Yoke",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Jacket_Hem",
+      "triangles": 76,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -34,6 +56,17 @@
     {
       "name": "Jacket_Collar",
       "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Jacket_FoldedHood",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -175,6 +208,28 @@
       ]
     },
     {
+      "name": "CargoPocket_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CargoFlap_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
       "name": "Calf_L",
       "triangles": 108,
       "has_uv": true,
@@ -208,6 +263,17 @@
       ]
     },
     {
+      "name": "ShoeHeel_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
       "name": "ShoeStripe_L",
       "triangles": 108,
       "has_uv": true,
@@ -221,6 +287,28 @@
     {
       "name": "Thigh_R",
       "triangles": 124,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CargoPocket_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CargoFlap_R",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -253,6 +341,17 @@
     },
     {
       "name": "ShoeUpper_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeHeel_R",
       "triangles": 108,
       "has_uv": true,
       "material_count": 1,
@@ -395,6 +494,17 @@
       ]
     },
     {
+      "name": "Hair_Nape",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
       "name": "Hair_Sweep",
       "triangles": 108,
       "has_uv": true,
@@ -417,6 +527,28 @@
       ]
     },
     {
+      "name": "Backpack_LeatherBase",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Backpack_TopFlap",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
       "name": "Backpack_Pocket",
       "triangles": 108,
       "has_uv": true,
@@ -428,7 +560,7 @@
       ]
     },
     {
-      "name": "Backpack_Accent",
+      "name": "Backpack_ReflectStrip",
       "triangles": 108,
       "has_uv": true,
       "material_count": 1,
@@ -439,8 +571,74 @@
       ]
     },
     {
-      "name": "Backpack_Zip",
+      "name": "Backpack_GrabLoop",
       "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackCompStrap_-0.09",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackBuckle_-0.09",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackCompStrap_+0.09",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackBuckle_+0.09",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Side_WaterBottle",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Side_BottleCap",
+      "triangles": 52,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -484,6 +682,17 @@
     },
     {
       "name": "PackStrapF_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pack_SternumStrap",
       "triangles": 108,
       "has_uv": true,
       "material_count": 1,
