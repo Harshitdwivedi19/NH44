@@ -13,6 +13,7 @@
 | Blender pipeline Python syntax | `python3 -m py_compile tools/blender/export_asset.py tools/blender/validate_asset_report.py` | **Passed** | Zero syntax errors |
 | Milestone 2 `bpy` generator syntax | `python3 -m py_compile tools/blender/generators/*.py` | **Passed** | Zero syntax errors (`gen_ember_chai_cart.py`, `gen_vahan_sedan.py`, `gen_copper_hearth_kitchen.py`) |
 | Asset provenance validator | `python3 tools/blender/validate_asset_report.py --registry ASSET_REGISTRY.json` | **Passed** | `9` assets checked, `0` errors, `5` commercial-release gate warnings |
+| Vertical-slice ID cross-check | Python regex check vs `FICTIONAL_NAMING_REGISTRY.json` | **Passed** | All `7` IDs (`city.keshvara`, `road.meridian_corridor`, `org.keshvara_tea`, `poi.keshvara_*`) verified |
 | Unity `.meta` file completeness | Scan `NH44/Assets/` | **Passed** | Zero missing `.meta` files |
 | `live-preview/server.py --selftest-abi` | Requires `libnh44_sim.so` | **Blocked** | Linux `.so` not present; Blood compiler not installed |
 | Blood `blood check` / `blood test` | Requires `blood` compiler | **Blocked** | `blood` CLI not installed on VM |

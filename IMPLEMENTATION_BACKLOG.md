@@ -20,6 +20,6 @@
 - [x] Add `GraphicsQualityPresets.cs` (`Low` → `Cinematic`) under `NH44.Core`.
 - [ ] Run generators in Blender, bake PBR maps, export FBX, and visually review inside Unity `6000.7.1f1`. *(Blocked on Blender/Unity/GPU)*
 
-## Milestone 3 — Playable Vertical Slice (Keshvara & The Meridian Corridor)
-- [ ] Third-person character controller with input buffering & Cinemachine collision camera.
-- [ ] Left-hand traffic lanes, service road, tea vendor cart, roadside restaurant, shops, vehicles (car, motorcycle, bus, truck, 3-wheeler), pedestrians, audio, weather, atomic save/load, accessible interior, concealed supernatural entrance.
+## Milestone 3 — Playable Vertical Slice (Keshvara & The Meridian Corridor) *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `IInteractable` reservation contract, `ThirdPersonMotor` (`CharacterController` locomotion + jump buffer), `LeftHandTrafficGraph` (highway + service roads), `AudioBusManager` (7 buses), and `KeshvaraVerticalSliceDescriptor`.
+- [ ] Wire vertical slice scene prefabs, Cinemachine camera, vehicle physics, and audio clips inside Unity `6000.7.1f1`. *(Blocked on Unity/Blender/audio assets)*
