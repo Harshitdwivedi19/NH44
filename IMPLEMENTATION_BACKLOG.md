@@ -1,0 +1,23 @@
+# NH44 — Implementation Backlog
+
+## Milestone 0 — Discovery & Stabilization *(In Progress)*
+- [x] Inspect repository, git status, packages, `.meta` files, and toolchains.
+- [x] Verify Python MLP weights (`220/220` Blood-exact `exp_approx`).
+- [x] Install `graphify` skill into `.agents/skills/graphify/` and register default `AGENTS.md`.
+- [x] Create `FICTIONAL_NAMING_REGISTRY.json`, `ASSET_REGISTRY.json`, and baseline docs.
+- [x] Replace hardcoded real-world display strings in Unity C# (`Nh44Native.cs`, `Nh44WorldController.cs`, `Nh44Hud.cs`) and `live-preview/` (`server.py`, `index.html`) to resolve through `FictionalNamingRegistry` / `FICTIONAL_NAMING_REGISTRY.json`. *(Python verified; Unity C# compile pending Unity `6000.7.1f1` workstation)*
+- [ ] Verify Unity compilation & Edit/Play Mode baseline on a workstation with Unity `6000.7.1f1`. *(Blocked on this VM)*
+- [ ] Install/verify Blood `0.0.25` toolchain and build Linux `libnh44_sim.so`. *(Blocked on this VM)*
+- [ ] Verify Blood runtime license and add repository `LICENSE`.
+
+## Milestone 1 — Technical Foundation *(Implemented — Unity/Blender Execution Blocked)*
+- [x] Add zero-dependency `NH44.Core` assembly definition with `Nh44Logger`, `DeterministicActionArbitrator`, `WorldClockService`, and atomic `LocalSaveSystem`.
+- [x] Build headless `bpy` Blender-to-Unity exporter (`tools/blender/export_asset.py`), standalone `validate_asset_report.py`, Unity `Nh44AssetPostprocessor`, and `Nh44SceneValidator`. *(Blender/Unity runtime checks pending workstation)*
+- [ ] Add Unity Edit Mode / Play Mode tests for registry resolution, ABI marshaling, and save/load schema. *(Blocked on Unity Editor)*
+
+## Milestone 2 — Visual Quality Benchmark (Keshvara)
+- [ ] Authored Blender street kit, building exterior, accessible interior, original vehicle, and original character candidate with PBR maps and LODs.
+
+## Milestone 3 — Playable Vertical Slice (Keshvara & The Meridian Corridor)
+- [ ] Third-person character controller with input buffering & Cinemachine collision camera.
+- [ ] Left-hand traffic lanes, service road, tea vendor cart, roadside restaurant, shops, vehicles (car, motorcycle, bus, truck, 3-wheeler), pedestrians, audio, weather, atomic save/load, accessible interior, concealed supernatural entrance.

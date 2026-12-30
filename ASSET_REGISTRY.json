@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "assets": [
+    {
+      "asset_id": "code.nh44_sim.blood",
+      "path": "nh44-sim/",
+      "creator": "NH44 Project Team",
+      "source": "Original internal source",
+      "license": "Proprietary / Internal (verify repo LICENSE)",
+      "commercial_use": "review_required",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "pending_license_header"
+    },
+    {
+      "asset_id": "bin.nh44_sim.dll",
+      "path": "NH44/Assets/Plugins/x86_64/nh44_sim.dll",
+      "creator": "NH44 Project Team (compiled from nh44-sim/)",
+      "source": "Blood 0.0.25 Windows x86-64 cdylib build",
+      "license": "Derived from nh44-sim/ (check Blood runtime redistribution terms)",
+      "commercial_use": "review_required",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Check Blood 0.0.25 pre-alpha license",
+      "ai_generated": false,
+      "quality_class": "Prototype",
+      "review_status": "blocked_until_blood_license_verified"
+    },
+    {
+      "asset_id": "bin.libnh44_sim.dylib",
+      "path": "NH44/Assets/Plugins/macOS/libnh44_sim.dylib",
+      "creator": "NH44 Project Team (compiled from nh44-sim/)",
+      "source": "Blood 0.0.25 macOS arm64 cdylib build",
+      "license": "Derived from nh44-sim/ (check Blood runtime redistribution terms)",
+      "commercial_use": "review_required",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Check Blood 0.0.25 pre-alpha license",
+      "ai_generated": false,
+      "quality_class": "Prototype",
+      "review_status": "blocked_until_blood_license_verified"
+    },
+    {
+      "asset_id": "weights.npc_mlp.v1",
+      "path": "NH44/Assets/StreamingAssets/nh44_mlp_weights.bin",
+      "creator": "NH44 Project Team (training/train_npc_mlp.py)",
+      "source": "Synthetic rule-generated dataset (28,128 bytes FP32, 7,032 params)",
+      "license": "Original internal artifact",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "trained_neural_weights",
+      "quality_class": "Prototype",
+      "review_status": "verified_format"
+    },
+    {
+      "asset_id": "code.unity.procedural_materials",
+      "path": "NH44/Assets/Scripts/Palette.cs",
+      "creator": "NH44 Project Team",
+      "source": "Procedural C# texture generation (zero external bitmaps)",
+      "license": "Original internal source",
+      "commercial_use": "review_required",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "pending_license_header"
+    },
+    {
+      "asset_id": "unity.template.tutorial_info",
+      "path": "NH44/Assets/TutorialInfo/",
+      "creator": "Unity Technologies",
+      "source": "Unity 6 URP Project Template",
+      "license": "Unity Companion / Template License",
+      "commercial_use": "remove_before_release",
+      "attribution_required": false,
+      "modification_allowed": false,
+      "redistribution_restrictions": "Template sample assets — strip before shipping",
+      "ai_generated": false,
+      "quality_class": "Blockout",
+      "review_status": "scheduled_for_removal"
+    }
+  ]
+}

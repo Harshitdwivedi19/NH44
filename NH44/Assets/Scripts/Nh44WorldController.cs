@@ -16,8 +16,10 @@ namespace NH44
     {
         public static readonly string[] CityNames =
         {
-            "Delhi", "Gurugram", "Noida", "Sonipat", "Murthal", "Panipat",
-            "Karnal", "Kurukshetra", "Ambala", "Chandigarh", "Mohali", "Panchkula"
+            "Vayantara", "Arvex District", "Solis Sector",
+            "Meruvan South", "Meruvan Crossing", "Dharvanta",
+            "Keshvara", "Tirthavara", "Narthaka Junction",
+            "Avarnagar", "Avarnagar West", "Velmora"
         };
 
         public static readonly string[] ActivityNames =
@@ -312,7 +314,7 @@ namespace NH44
                 {
                     radius = cp.radius_m;
                 }
-                BuildCityDistrict(_worldRoot, CityNames[c], pos, radius, isKarnal, c, cityGridMat, concreteMat, concreteLightMat, facadeMats, neemMat, barkMat);
+                BuildCityDistrict(_worldRoot, FictionalNamingRegistry.GetCityName(c), pos, radius, isKarnal, c, cityGridMat, concreteMat, concreteLightMat, facadeMats, neemMat, barkMat);
             }
 
             // 30 grounded hero landmarks from Blood
@@ -707,7 +709,7 @@ namespace NH44
             {
                 bool isArjun = i == 0;
                 bool isCar = isArjun || Npcs[i].owns_car != 0;
-                var go = new GameObject(isArjun ? "Hero_Arjun_Sharma" : (isCar ? $"Car_{i}" : $"Ped_{i}"));
+                var go = new GameObject(isArjun ? $"Hero_{FictionalNamingRegistry.ProtagonistName.Replace(' ', '_')}" : (isCar ? $"Car_{i}" : $"Ped_{i}"));
                 go.transform.SetParent(npcRoot, false);
 
                 if (isCar)
@@ -905,7 +907,7 @@ namespace NH44
             {
                 var a = Npcs[0];
                 float d2 = Nh44Native.nh44_world_nearest_landmark(a.pos_x, a.pos_z, ref Policy, out WorldLandmark nearest);
-                NearestLandmarkName = nearest.id < Nh44Native.LandmarkNames.Length ? Nh44Native.LandmarkNames[nearest.id] : $"POI {nearest.id}";
+                NearestLandmarkName = FictionalNamingRegistry.GetLandmarkName(nearest.id);
                 NearestLandmarkDistM = Mathf.Sqrt(Mathf.Max(0f, d2));
             }
         }
@@ -1051,21 +1053,28 @@ namespace NH44
             if (_mainCam == null) return;
             if (mode == 0)
             {
-                // Hero cinematic angle sweeping down NH-44 into Karnal, toll gantry, dhaba & anomaly
+                // Hero cinematic angle sweeping down The Meridian Corridor into Keshvara, toll gate, kitchen & anomaly
                 _mainCam.transform.position = new Vector3(-48f, 26f, 676f);
                 _mainCam.transform.LookAt(new Vector3(4f, 8f, 758f));
             }
             else if (mode == 1)
             {
-                // Low highway-level establishing shot looking north toward Shivalik foothills
+                // Low highway-level establishing shot looking north toward Velmora foothills
                 _mainCam.transform.position = new Vector3(-6f, 8.5f, 682f);
                 _mainCam.transform.LookAt(new Vector3(0f, 6f, 880f));
             }
             else if (mode == 2)
             {
-                // Full Delhi-Chandigarh corridor sweep
+                // Full Meridian Corridor sweep
                 _mainCam.transform.position = new Vector3(-390f, 440f, 180f);
                 _mainCam.transform.LookAt(new Vector3(0f, 0f, 820f));
+            }
+            else if (mode == 3 && Npcs != null && Npcs.Length > 0)
+            {
+                // Immediate snap to protagonist follow framing (smoothed in Update)
+                var heroPos = new Vector3(Npcs[0].pos_x, 0f, Npcs[0].pos_z);
+                _mainCam.transform.position = heroPos + new Vector3(-22f, 18f, -34f);
+                _mainCam.transform.LookAt(heroPos + Vector3.up * 2f);
             }
             Vector3 eul = _mainCam.transform.eulerAngles;
             _camYaw = eul.y;

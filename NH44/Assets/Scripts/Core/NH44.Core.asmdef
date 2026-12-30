@@ -1,0 +1,6 @@
+{
+    "name": "NH44.Core",
+    "rootNamespace": "NH44.Core",
+    "references": [],
+    "autoReferenced": true
+}

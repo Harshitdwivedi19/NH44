@@ -343,7 +343,7 @@
   <header>
     <div class="brand-group">
       <h1>NH44 Corridor Monitor</h1>
-      <span class="brand-sub">Delhi to Chandigarh autonomous society driven by Blood native library</span>
+      <span class="brand-sub">The Meridian Corridor autonomous society driven by Blood native library</span>
     </div>
     <div class="header-meta">
       <span class="clock-readout" id="clock">Day 1, 08:15</span>
@@ -353,15 +353,15 @@
   </header>
 
   <div class="workspace">
-    <main class="map-stage" aria-label="NH-44 Corridor Live Simulation Map">
-      <canvas id="map" tabindex="0" aria-label="Interactive map of 12 Delhi to Chandigarh cities with 1,200 moving NPCs"></canvas>
+    <main class="map-stage" aria-label="The Meridian Corridor Live Simulation Map">
+      <canvas id="map" tabindex="0" aria-label="Interactive map of 12 Meridian Corridor cities with 1,200 moving NPCs"></canvas>
       <div class="map-legend" aria-label="Agent state legend">
         <span class="leg-item"><span class="swatch" style="background:var(--highway)"></span>Commuting</span>
         <span class="leg-item"><span class="swatch" style="background:var(--work)"></span>Working</span>
         <span class="leg-item"><span class="swatch" style="background:var(--leisure)"></span>Leisure</span>
         <span class="leg-item"><span class="swatch" style="background:var(--market)"></span>Market or lunch</span>
         <span class="leg-item"><span class="swatch" style="background:var(--sleep)"></span>Resting</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--arjun)"></span>Arjun Sharma</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--arjun)"></span>Arnav Verma</span>
       </div>
       <div class="map-hint">Drag to pan, scroll to zoom</div>
     </main>
@@ -386,8 +386,8 @@
             <tr><td class="label">Employed</td><td class="value" id="sEmp">—</td></tr>
             <tr><td class="label">Commuting</td><td class="value" id="sCom">—</td></tr>
             <tr><td class="label">Car owners</td><td class="value" id="sCar">—</td></tr>
-            <tr><td class="label">Karnal residents</td><td class="value" id="sKRes">—</td></tr>
-            <tr><td class="label">Karnal workers</td><td class="value" id="sKWork">—</td></tr>
+            <tr><td class="label">Keshvara residents</td><td class="value" id="sKRes">—</td></tr>
+            <tr><td class="label">Keshvara workers</td><td class="value" id="sKWork">—</td></tr>
             <tr><td class="label">Average happiness</td><td class="value" id="sHappy">—</td></tr>
             <tr><td class="label">Average bank balance</td><td class="value" id="sBank">—</td></tr>
           </tbody>
@@ -405,7 +405,7 @@
             <tr><td class="label">Sun elevation</td><td class="value" id="wSun">—</td></tr>
             <tr><td class="label">Traffic density</td><td class="value" id="wTraffic">—</td></tr>
             <tr><td class="label">Magic surge</td><td class="value" id="wMagic">—</td></tr>
-            <tr><td class="label">Nearest to Arjun</td><td class="value" id="wNear">—</td></tr>
+            <tr><td class="label">Nearest to Hero</td><td class="value" id="wNear">—</td></tr>
             <tr><td class="label">POIs / Roads</td><td class="value" id="wCounts">—</td></tr>
           </tbody>
         </table>
@@ -417,19 +417,19 @@
       </section>
 
       <section class="panel" aria-labelledby="arjun-heading">
-        <h2 id="arjun-heading">Arjun Sharma (demo NPC)</h2>
+        <h2 id="arjun-heading">Arnav Verma (demo NPC)</h2>
         <table class="kpi-table">
           <tbody>
-            <tr><td class="label">Route</td><td class="value" id="aRoute">Mohali to Chandigarh</td></tr>
+            <tr><td class="label">Route</td><td class="value" id="aRoute">Avarnagar West to Avarnagar</td></tr>
             <tr><td class="label">Role and age</td><td class="value" id="aRole">Software Eng, 27</td></tr>
             <tr><td class="label">Current activity</td><td class="value" id="aAct">—</td></tr>
-            <tr><td class="label">Monthly salary</td><td class="value" id="aSal">₹65,000</td></tr>
-            <tr><td class="label">Bank balance</td><td class="value" id="aBank">₹2,84,500</td></tr>
-            <tr><td class="label">Monthly rent</td><td class="value" id="aRent">₹14,000</td></tr>
+            <tr><td class="label">Monthly salary</td><td class="value" id="aSal">MC 65,000</td></tr>
+            <tr><td class="label">Bank balance</td><td class="value" id="aBank">MC 284,500</td></tr>
+            <tr><td class="label">Monthly rent</td><td class="value" id="aRent">MC 14,000</td></tr>
             <tr><td class="label">Happiness</td><td class="value" id="aHappy">76.0%</td></tr>
           </tbody>
         </table>
-        <div class="meter-track" role="progressbar" aria-label="Arjun Sharma happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76" id="barHappyWrap">
+        <div class="meter-track" role="progressbar" aria-label="Arnav Verma happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76" id="barHappyWrap">
           <div class="meter-fill" id="barHappy"></div>
         </div>
       </section>
@@ -511,13 +511,13 @@
         </div>
         <div class="slider-group">
           <label class="slider-label" for="rSpeed">
-            <span>NH-44 speed multiplier</span>
+            <span>Meridian Corridor speed multiplier</span>
             <span class="slider-val" id="vSpeed">1.00x</span>
           </label>
           <input id="rSpeed" type="range" min="0.5" max="2.5" step="0.1" value="1.0" />
         </div>
         <label class="check-row" for="tKarnal">
-          <span>Build IT park in Karnal</span>
+          <span>Build Tech Enclave in Keshvara</span>
           <input id="tKarnal" type="checkbox" />
         </label>
         <label class="check-row" for="tRecession">
@@ -607,7 +607,7 @@ canvas.addEventListener("keydown", e => {
 });
 
 function fmtInr(v) {
-  return "₹" + Math.round(v).toLocaleString("en-IN");
+  return "MC " + Math.round(v).toLocaleString("en-US");
 }
 function fmtClock(day, min) {
   const h = Math.floor(min / 60) % 24;
@@ -618,7 +618,7 @@ function cityName(id) {
   return cities[id] ? cities[id].name : ("City " + id);
 }
 
-// Explicit label offsets so Tricity (Mohali/Chandigarh/Panchkula) never overlaps
+// Explicit label offsets so Tricity (Avarnagar West/Avarnagar/Velmora) never overlaps
 const LABEL_OFFSETS = {
   0: { dx: 14, dy: 4, align: "left" },
   1: { dx: -14, dy: 4, align: "right" },
@@ -798,7 +798,7 @@ function draw() {
     ctx.fillStyle = isKarnal ? "#fbbf24" : "#e2e8f0";
     ctx.font = (isKarnal ? "700 12px " : "600 11px ") + "Inter, ui-sans-serif, system-ui, sans-serif";
     ctx.textAlign = off.align;
-    ctx.fillText(isKarnal ? "Karnal (Prototype 0.1)" : c.name, p.sx + off.dx, p.sy + off.dy);
+    ctx.fillText(isKarnal ? "Keshvara (Vertical Slice Anchor)" : c.name, p.sx + off.dx, p.sy + off.dy);
   }
 
   drawLandmarks(lastData ? lastData.atmosphere : null);

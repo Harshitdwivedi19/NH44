@@ -107,13 +107,13 @@ namespace NH44
             x += 58f;
 
             MakeDivider(dock.transform, x - 5f, y, h);
-            MakeDockButton(dock.transform, font, "Karnal", x, y, 54f, h, () => _world.ApplyCameraPreset(0), out _, out _); x += 57f;
-            MakeDockButton(dock.transform, font, "Highway", x, y, 60f, h, () => _world.ApplyCameraPreset(1), out _, out _); x += 63f;
-            MakeDockButton(dock.transform, font, "Corridor", x, y, 60f, h, () => _world.ApplyCameraPreset(2), out _, out _); x += 63f;
-            MakeDockButton(dock.transform, font, "Arjun", x, y, 48f, h, () => _world.ApplyCameraPreset(3), out _, out _); x += 58f;
+            MakeDockButton(dock.transform, font, "Keshvara", x, y, 60f, h, () => _world.ApplyCameraPreset(0), out _, out _); x += 63f;
+            MakeDockButton(dock.transform, font, "Highway", x, y, 56f, h, () => _world.ApplyCameraPreset(1), out _, out _); x += 59f;
+            MakeDockButton(dock.transform, font, "Corridor", x, y, 58f, h, () => _world.ApplyCameraPreset(2), out _, out _); x += 61f;
+            MakeDockButton(dock.transform, font, "Hero", x, y, 44f, h, () => _world.ApplyCameraPreset(3), out _, out _); x += 54f;
 
             MakeDivider(dock.transform, x - 5f, y, h);
-            MakeDockButton(dock.transform, font, "IT Park", x, y, 58f, h, () =>
+            MakeDockButton(dock.transform, font, "Tech Park", x, y, 64f, h, () =>
             {
                 _itPark = !_itPark;
                 _world.SetKarnalItPark(_itPark);
@@ -174,23 +174,23 @@ namespace NH44
                 string wName = wid < Nh44Native.WeatherNames.Length ? Nh44Native.WeatherNames[wid] : "Clear";
                 weatherTag = $"  ·  {wName} {_world.Atmosphere.ambient_temp_c:F0}°C  ·  Traffic {_world.Atmosphere.traffic_density * 100f:F0}%";
             }
-            _headerText.text = $"NH44  ·  Day {_world.Day}, {h:00}:{m:00}{weatherTag}  ·  {_world.LastTickMs:F3} ms  ·  MLP {_world.LastNeuralInferUs:F1} µs  [H: HUD]";
+            _headerText.text = $"{FictionalNamingRegistry.HighwayName}  ·  Day {_world.Day}, {h:00}:{m:00}{weatherTag}  ·  {_world.LastTickMs:F3} ms  ·  MLP {_world.LastNeuralInferUs:F1} µs  [H: HUD]";
 
             _statsText.text =
                 $"CORRIDOR ECONOMY\n" +
                 $"Pop: {s.npc_count:N0}   Emp: {s.employed_count:N0}   Cars: {s.car_owners:N0}\n" +
-                $"Moving: {s.commuting_count:N0}   Karnal: {s.karnal_residents:N0}/{s.karnal_workers:N0}\n" +
-                $"Happy: {s.avg_happiness:F1}%   Bank: ₹{s.avg_bank_balance_inr:N0}";
+                $"Moving: {s.commuting_count:N0}   {FictionalNamingRegistry.GetCityName(6)}: {s.karnal_residents:N0}/{s.karnal_workers:N0}\n" +
+                $"Happy: {s.avg_happiness:F1}%   Bank: {FictionalNamingRegistry.FormatCurrency(s.avg_bank_balance_inr)}";
 
             var a = _world.Npcs[0];
             string act = a.activity < Nh44WorldController.ActivityNames.Length ? Nh44WorldController.ActivityNames[a.activity] : "Unknown";
-            string home = a.home_city < Nh44WorldController.CityNames.Length ? Nh44WorldController.CityNames[a.home_city] : "?";
-            string work = a.work_city < Nh44WorldController.CityNames.Length ? Nh44WorldController.CityNames[a.work_city] : "?";
+            string home = FictionalNamingRegistry.GetCityName(a.home_city);
+            string work = FictionalNamingRegistry.GetCityName(a.work_city);
             string nearLine = _world.WorldExportsReady ? $"\nNear: {_world.NearestLandmarkName} ({_world.NearestLandmarkDistM:F0}m)" : "";
             _arjunText.text =
-                $"ARJUN SHARMA  ({home} → {work})\n" +
+                $"{FictionalNamingRegistry.ProtagonistName.ToUpperInvariant()}  ({home} → {work})\n" +
                 $"State: {act}   Happy: {a.happiness:F0}%\n" +
-                $"₹{a.monthly_salary_inr:N0}/mo · Bank ₹{a.bank_balance_inr:N0}{nearLine}";
+                $"{FictionalNamingRegistry.FormatCurrency(a.monthly_salary_inr)}/mo · Bank {FictionalNamingRegistry.FormatCurrency(a.bank_balance_inr)}{nearLine}";
 
             _neuralText.text = FormatNeuralSummary();
         }

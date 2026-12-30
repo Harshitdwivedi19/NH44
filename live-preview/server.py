@@ -39,10 +39,44 @@ NN_H2 = 32
 NN_OUT = 24
 NN_TOTAL_PARAMS = 7032
 
-CITY_NAMES = [
-    "Delhi", "Gurugram", "Noida", "Sonipat", "Murthal", "Panipat",
-    "Karnal", "Kurukshetra", "Ambala", "Chandigarh", "Mohali", "Panchkula",
+def _load_fictional_registry() -> dict:
+    reg_path = REPO_ROOT / "FICTIONAL_NAMING_REGISTRY.json"
+    try:
+        with reg_path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+_REGISTRY = _load_fictional_registry()
+
+_FALLBACK_CITIES = [
+    "Vayantara", "Arvex District", "Solis Sector",
+    "Meruvan South", "Meruvan Crossing", "Dharvanta",
+    "Keshvara", "Tirthavara", "Narthaka Junction",
+    "Avarnagar", "Avarnagar West", "Velmora",
 ]
+
+_FALLBACK_LANDMARKS = [
+    "Vayantara Ring Plaza", "Meridian Arch", "Vayantara Central Station",
+    "Arvex Glass Campus", "Arvex Atrium Hub",
+    "Solis Sector 4 Tech Park", "Solis Fringe Anomaly",
+    "Meruvan Grain Exchange", "Meruvan South Transit Hub",
+    "Crossing Kitchens Row", "Meruvan Toll Gate",
+    "Dharvanta Old Ground", "Dharvanta Toll Gate", "Dharvanta Loom Market",
+    "Keshvara Central Bazaar", "Keshvara Copper Hearth", "Keshvara Tech Enclave Site",
+    "Keshvara South Toll Gate", "Keshvara Reservoir Anomaly",
+    "Tirthavara Step Basin", "Sunken Basin Anomaly", "Tirthavara Crossroads",
+    "Narthaka Rail Junction", "Narthaka Border Toll", "Narthaka Textile Arcade",
+    "Avarnagar Civic Plaza", "Avarnagar Shard Garden", "Avarnagar North Tech Park",
+    "Avarnagar West Campus", "Velmora Ridge Anomaly",
+]
+
+CITY_NAMES = list(_FALLBACK_CITIES)
+for _c in _REGISTRY.get("cities", []):
+    _cid = int(_c.get("city_id", -1))
+    if 0 <= _cid < len(CITY_NAMES) and _c.get("display_name"):
+        CITY_NAMES[_cid] = str(_c["display_name"])
 
 NN_ACTION_NAMES = [
     "Idle", "Walk", "Work", "Rest", "Eat", "Shop",
@@ -52,22 +86,19 @@ NN_ACTION_NAMES = [
     "Seek Protection", "Use Ability", "Explore Dungeon",
 ]
 
-ZONE_NAMES = ["NCR Metro", "Agri Plains", "Karnal Hub", "Heritage Belt", "Tricity Foothills"]
-POI_NAMES = ["Center", "Dhaba", "Toll Plaza", "IT Hub", "Heritage", "Transit", "Market", "Anomaly"]
+ZONE_NAMES = ["Capital Metro", "Meruvan Plains", "Keshvara Hub", "Anomaly Belt", "Velmora Foothills"]
+POI_NAMES = ["Center", "Kitchen", "Toll Gate", "Tech Hub", "Heritage", "Transit", "Market", "Anomaly"]
 WEATHER_NAMES = ["Clear", "Haze", "Monsoon Rain", "Winter Fog", "Dust Storm", "Anomaly Glow"]
-LANDMARK_NAMES = [
-    "Connaught Place", "India Gate", "New Delhi Jn",
-    "DLF Cyber City", "Ambience Hub",
-    "Noida Sec 62 IT", "Okhla Anomaly Edge",
-    "Sonipat Agri Mandi", "Rai Transit Hub",
-    "Murthal Dhaba Strip", "Murthal Toll Plaza",
-    "Panipat Battlefield", "Panipat Toll Plaza", "Panipat Handloom Mkt",
-    "Karnal Sec 12 Mkt", "Karnal Haveli Dhaba", "Karnal IT Park Site", "Gharaunda-Karnal Toll", "Karan Lake Anomaly",
-    "Brahma Sarovar", "Ancient Kund Anomaly", "Pipli Transit Chowk",
-    "Ambala Cantt Jn", "Shambhu Toll Plaza", "Ambala Cloth Mkt",
-    "Sector 17 Plaza", "Rock Garden", "Rajiv Gandhi IT Park",
-    "Mohali Phase 8 IT", "Morni Foothills Anomaly",
-]
+
+LANDMARK_NAMES = list(_FALLBACK_LANDMARKS)
+for _lm in _REGISTRY.get("landmarks", []):
+    _lid = int(_lm.get("landmark_id", -1))
+    if 0 <= _lid < len(LANDMARK_NAMES) and _lm.get("display_name"):
+        LANDMARK_NAMES[_lid] = str(_lm["display_name"])
+
+CURRENCY_SYMBOL = str(_REGISTRY.get("currency", {}).get("symbol", "MC"))
+PROTAGONIST_NAME = str((_REGISTRY.get("protagonists") or [{}])[0].get("display_name", "Arnav Verma"))
+HIGHWAY_NAME = str((_REGISTRY.get("highways") or [{}])[0].get("display_name", "The Meridian Corridor"))
 
 
 class NpcState(ctypes.Structure):

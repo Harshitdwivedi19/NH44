@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "codename_note": "NH44 is an internal development codename only and is not approved as a commercial title.",
+  "compliance_status": "PROVISIONAL — Fictionalization alone does not guarantee legal compliance; formal IP/legal review required before commercial release.",
+  "currency": {
+    "internal_id": "currency.primary",
+    "display_name": "Meridian Credit",
+    "symbol": "MC",
+    "legacy_code_field": "monthly_salary_inr / bank_balance_inr / monthly_rent_inr (ABI v1 legacy field names; rename only on ABI v2 bump)"
+  },
+  "highways": [
+    {
+      "internal_id": "road.meridian_corridor",
+      "legacy_name": "NH-44 / Grand Trunk spine",
+      "display_name": "The Meridian Corridor",
+      "status": "provisional"
+    }
+  ],
+  "supernatural_regions": [
+    {
+      "internal_id": "region.hollow_expanse",
+      "display_name": "The Hollow Expanse",
+      "description": "Underground supernatural network spanning beneath the Meridian Corridor.",
+      "status": "provisional"
+    },
+    {
+      "internal_id": "region.silent_reach",
+      "display_name": "The Silent Reach",
+      "description": "Restricted anomalous territory beyond normal civic transit.",
+      "status": "provisional"
+    },
+    {
+      "internal_id": "region.aether_vault",
+      "display_name": "The Aether Vault",
+      "description": "Colossal supernatural infrastructure concealed beneath the northern corridor.",
+      "status": "provisional"
+    }
+  ],
+  "cities": [
+    {
+      "city_id": 0,
+      "internal_id": "city.vayantara",
+      "legacy_name": "Delhi",
+      "display_name": "Vayantara",
+      "zone_internal_id": "zone.capital_metro",
+      "role": "Metropolitan capital",
+      "status": "provisional"
+    },
+    {
+      "city_id": 1,
+      "internal_id": "city.arvex_district",
+      "legacy_name": "Gurugram",
+      "display_name": "Arvex District",
+      "zone_internal_id": "zone.capital_metro",
+      "role": "Corporate and technological centre",
+      "status": "provisional"
+    },
+    {
+      "city_id": 2,
+      "internal_id": "city.east_arvex",
+      "legacy_name": "Noida",
+      "display_name": "Solis Sector",
+      "zone_internal_id": "zone.capital_metro",
+      "role": "East tech and transit satellite",
+      "status": "provisional"
+    },
+    {
+      "city_id": 3,
+      "internal_id": "city.meruvan_south",
+      "legacy_name": "Sonipat",
+      "display_name": "Meruvan South",
+      "zone_internal_id": "zone.meruvan_plains",
+      "role": "Agricultural market town",
+      "status": "provisional"
+    },
+    {
+      "city_id": 4,
+      "internal_id": "city.meruvan_crossing",
+      "legacy_name": "Murthal",
+      "display_name": "Meruvan Crossing",
+      "zone_internal_id": "zone.meruvan_plains",
+      "role": "Highway dining and toll hub",
+      "status": "provisional"
+    },
+    {
+      "city_id": 5,
+      "internal_id": "city.dharvanta",
+      "legacy_name": "Panipat",
+      "display_name": "Dharvanta",
+      "zone_internal_id": "zone.meruvan_plains",
+      "role": "Industrial city",
+      "status": "provisional"
+    },
+    {
+      "city_id": 6,
+      "internal_id": "city.keshvara",
+      "legacy_name": "Karnal",
+      "display_name": "Keshvara",
+      "zone_internal_id": "zone.keshvara_hub",
+      "role": "Regional commercial city (Vertical Slice anchor)",
+      "status": "provisional"
+    },
+    {
+      "city_id": 7,
+      "internal_id": "city.silent_reach_gate",
+      "legacy_name": "Kurukshetra",
+      "display_name": "Tirthavara",
+      "zone_internal_id": "zone.anomaly_belt",
+      "role": "Heritage and high-anomaly belt",
+      "status": "provisional"
+    },
+    {
+      "city_id": 8,
+      "internal_id": "city.keshvara_north",
+      "legacy_name": "Ambala",
+      "display_name": "Narthaka Junction",
+      "zone_internal_id": "zone.anomaly_belt",
+      "role": "Northern rail and trade junction",
+      "status": "provisional"
+    },
+    {
+      "city_id": 9,
+      "internal_id": "city.avarnagar",
+      "legacy_name": "Chandigarh",
+      "display_name": "Avarnagar",
+      "zone_internal_id": "zone.velmora_foothills",
+      "role": "Planned administrative city",
+      "status": "provisional"
+    },
+    {
+      "city_id": 10,
+      "internal_id": "city.avarnagar_tech",
+      "legacy_name": "Mohali",
+      "display_name": "Avarnagar West",
+      "zone_internal_id": "zone.velmora_foothills",
+      "role": "Planned tech and media annex",
+      "status": "provisional"
+    },
+    {
+      "city_id": 11,
+      "internal_id": "city.velmora",
+      "legacy_name": "Panchkula",
+      "display_name": "Velmora",
+      "zone_internal_id": "zone.velmora_foothills",
+      "role": "Foothill and forest region",
+      "status": "provisional"
+    }
+  ],
+  "landmarks": [
+    { "landmark_id": 0,  "internal_id": "poi.vayantara_plaza",       "legacy_name": "Connaught Place",          "display_name": "Vayantara Ring Plaza" },
+    { "landmark_id": 1,  "internal_id": "poi.meridian_arch",         "legacy_name": "India Gate",               "display_name": "Meridian Arch" },
+    { "landmark_id": 2,  "internal_id": "poi.vayantara_central_stn", "legacy_name": "New Delhi Jn",             "display_name": "Vayantara Central Station" },
+    { "landmark_id": 3,  "internal_id": "poi.arvex_tower_campus",    "legacy_name": "DLF Cyber City",           "display_name": "Arvex Glass Campus" },
+    { "landmark_id": 4,  "internal_id": "poi.arvex_atrium",          "legacy_name": "Ambience Hub",             "display_name": "Arvex Atrium Hub" },
+    { "landmark_id": 5,  "internal_id": "poi.solis_tech_park",       "legacy_name": "Noida Sec 62 IT",          "display_name": "Solis Sector 4 Tech Park" },
+    { "landmark_id": 6,  "internal_id": "poi.solis_rift_edge",       "legacy_name": "Okhla Anomaly Edge",       "display_name": "Solis Fringe Anomaly" },
+    { "landmark_id": 7,  "internal_id": "poi.meruvan_grain_market",  "legacy_name": "Sonipat Agri Mandi",       "display_name": "Meruvan Grain Exchange" },
+    { "landmark_id": 8,  "internal_id": "poi.meruvan_transit",       "legacy_name": "Rai Transit Hub",          "display_name": "Meruvan South Transit Hub" },
+    { "landmark_id": 9,  "internal_id": "poi.crossing_dhaba_row",    "legacy_name": "Murthal Dhaba Strip",      "display_name": "Crossing Kitchens Row" },
+    { "landmark_id": 10, "internal_id": "poi.crossing_toll",         "legacy_name": "Murthal Toll Plaza",       "display_name": "Meruvan Toll Gate" },
+    { "landmark_id": 11, "internal_id": "poi.dharvanta_field",       "legacy_name": "Panipat Battlefield",      "display_name": "Dharvanta Old Ground" },
+    { "landmark_id": 12, "internal_id": "poi.dharvanta_toll",        "legacy_name": "Panipat Toll Plaza",       "display_name": "Dharvanta Toll Gate" },
+    { "landmark_id": 13, "internal_id": "poi.dharvanta_loom_market", "legacy_name": "Panipat Handloom Mkt",     "display_name": "Dharvanta Loom Market" },
+    { "landmark_id": 14, "internal_id": "poi.keshvara_market",       "legacy_name": "Karnal Sec 12 Mkt",        "display_name": "Keshvara Central Bazaar" },
+    { "landmark_id": 15, "internal_id": "poi.keshvara_dhaba",        "legacy_name": "Karnal Haveli Dhaba",      "display_name": "Keshvara Copper Hearth" },
+    { "landmark_id": 16, "internal_id": "poi.keshvara_it_park",      "legacy_name": "Karnal IT Park Site",      "display_name": "Keshvara Tech Enclave Site" },
+    { "landmark_id": 17, "internal_id": "poi.keshvara_toll",         "legacy_name": "Gharaunda-Karnal Toll",    "display_name": "Keshvara South Toll Gate" },
+    { "landmark_id": 18, "internal_id": "poi.keshvara_anomaly",      "legacy_name": "Karan Lake Anomaly",       "display_name": "Keshvara Reservoir Anomaly" },
+    { "landmark_id": 19, "internal_id": "poi.tirthavara_basin",      "legacy_name": "Brahma Sarovar",           "display_name": "Tirthavara Step Basin" },
+    { "landmark_id": 20, "internal_id": "poi.hollow_well_anomaly",   "legacy_name": "Ancient Kund Anomaly",     "display_name": "Sunken Basin Anomaly" },
+    { "landmark_id": 21, "internal_id": "poi.tirthavara_junction",   "legacy_name": "Pipli Transit Chowk",      "display_name": "Tirthavara Crossroads" },
+    { "landmark_id": 22, "internal_id": "poi.narthaka_rail_stn",     "legacy_name": "Ambala Cantt Jn",          "display_name": "Narthaka Rail Junction" },
+    { "landmark_id": 23, "internal_id": "poi.narthaka_toll",         "legacy_name": "Shambhu Toll Plaza",       "display_name": "Narthaka Border Toll" },
+    { "landmark_id": 24, "internal_id": "poi.narthaka_cloth_mkt",    "legacy_name": "Ambala Cloth Mkt",         "display_name": "Narthaka Textile Arcade" },
+    { "landmark_id": 25, "internal_id": "poi.avarnagar_civic_plaza", "legacy_name": "Sector 17 Plaza",          "display_name": "Avarnagar Civic Plaza" },
+    { "landmark_id": 26, "internal_id": "poi.avarnagar_sculpt_park", "legacy_name": "Rock Garden",              "display_name": "Avarnagar Shard Garden" },
+    { "landmark_id": 27, "internal_id": "poi.avarnagar_tech_park",   "legacy_name": "Rajiv Gandhi IT Park",     "display_name": "Avarnagar North Tech Park" },
+    { "landmark_id": 28, "internal_id": "poi.avarnagar_west_hub",    "legacy_name": "Mohali Phase 8 IT",        "display_name": "Avarnagar West Campus" },
+    { "landmark_id": 29, "internal_id": "poi.velmora_anomaly",       "legacy_name": "Morni Foothills Anomaly",  "display_name": "Velmora Ridge Anomaly" }
+  ],
+  "organizations": [
+    { "internal_id": "org.meridian_transit", "display_name": "Meridian Corridor Authority (MCA)", "category": "infrastructure" },
+    { "internal_id": "org.keshvara_tea", "display_name": "Keshvara Ember Chai Cart", "category": "roadside_business" },
+    { "internal_id": "org.copper_hearth", "display_name": "Copper Hearth Highway Kitchen", "category": "roadside_business" },
+    { "internal_id": "org.vahan_motors", "display_name": "Vahan Works", "category": "vehicle_manufacturer" },
+    { "internal_id": "org.tirtha_transit", "display_name": "Corridor Coachways", "category": "public_transport" },
+    { "internal_id": "org.veil_keepers", "display_name": "The Threshold Registry", "category": "supernatural_faction" }
+  ],
+  "protagonists": [
+    { "internal_id": "char.npc_0", "legacy_name": "Arjun Sharma", "display_name": "Arnav Verma", "status": "provisional" }
+  ]
+}

@@ -144,19 +144,22 @@ namespace NH44
             "Clear", "Haze", "Monsoon Rain", "Winter Fog", "Dust Storm", "Anomaly Glow"
         };
 
+        public static string GetLandmarkName(uint landmarkId) => FictionalNamingRegistry.GetLandmarkName(landmarkId);
+
         public static readonly string[] LandmarkNames =
         {
-            "Connaught Place", "India Gate", "New Delhi Jn",
-            "DLF Cyber City", "Ambience Hub",
-            "Noida Sec 62 IT", "Okhla Anomaly Edge",
-            "Sonipat Agri Mandi", "Rai Transit Hub",
-            "Murthal Dhaba Strip", "Murthal Toll Plaza",
-            "Panipat Battlefield", "Panipat Toll Plaza", "Panipat Handloom Mkt",
-            "Karnal Sec 12 Mkt", "Karnal Haveli Dhaba", "Karnal IT Park Site", "Gharaunda-Karnal Toll", "Karan Lake Anomaly",
-            "Brahma Sarovar", "Ancient Kund Anomaly", "Pipli Transit Chowk",
-            "Ambala Cantt Jn", "Shambhu Toll Plaza", "Ambala Cloth Mkt",
-            "Sector 17 Plaza", "Rock Garden", "Rajiv Gandhi IT Park",
-            "Mohali Phase 8 IT", "Morni Foothills Anomaly"
+            "Vayantara Ring Plaza", "Meridian Arch", "Vayantara Central Station",
+            "Arvex Glass Campus", "Arvex Atrium Hub",
+            "Solis Sector 4 Tech Park", "Solis Fringe Anomaly",
+            "Meruvan Grain Exchange", "Meruvan South Transit Hub",
+            "Crossing Kitchens Row", "Meruvan Toll Gate",
+            "Dharvanta Old Ground", "Dharvanta Toll Gate", "Dharvanta Loom Market",
+            "Keshvara Central Bazaar", "Keshvara Copper Hearth", "Keshvara Tech Enclave Site",
+            "Keshvara South Toll Gate", "Keshvara Reservoir Anomaly",
+            "Tirthavara Step Basin", "Sunken Basin Anomaly", "Tirthavara Crossroads",
+            "Narthaka Rail Junction", "Narthaka Border Toll", "Narthaka Textile Arcade",
+            "Avarnagar Civic Plaza", "Avarnagar Shard Garden", "Avarnagar North Tech Park",
+            "Avarnagar West Campus", "Velmora Ridge Anomaly"
         };
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
