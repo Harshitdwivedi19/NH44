@@ -43,3 +43,7 @@
 ## Milestone 8 — Production Expansion *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `CorridorRegionRegistry` (all 12 fictional Meridian Corridor regions verified against registry) and `WorldEventScheduler` (regional dynamic events).
 - [ ] Expand authored regional Blender kits, interiors, and additional dungeons. *(Blocked on Blender/Unity/GPU)*
+
+## Milestone 9 — Alpha & Beta Stabilization *(Headless Preflight Implemented — Runtime QA Blocked)*
+- [x] Add `AccessibilitySettings` (`NH44.Core`) and standalone reproducible `tools/ci/preflight.py` (5/5 headless checks passing).
+- [ ] Execute Unity Edit/Play Mode suites, save-corruption soak tests, and performance profiling. *(Blocked on Unity Editor & GPU)*
