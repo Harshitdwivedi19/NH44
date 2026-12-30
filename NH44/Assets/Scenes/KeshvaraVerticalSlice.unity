@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &634969621
+--- !u!1 &355598759
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 634969624}
-  - component: {fileID: 634969623}
-  - component: {fileID: 634969622}
+  - component: {fileID: 355598762}
+  - component: {fileID: 355598761}
+  - component: {fileID: 355598760}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -137,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &634969622
+--- !u!81 &355598760
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634969621}
+  m_GameObject: {fileID: 355598759}
   m_Enabled: 1
---- !u!20 &634969623
+--- !u!20 &355598761
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634969621}
+  m_GameObject: {fileID: 355598759}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -196,13 +196,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &634969624
+--- !u!4 &355598762
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634969621}
+  m_GameObject: {fileID: 355598759}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: -10}
@@ -211,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1391674085
+--- !u!1 &1508158599
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -219,8 +219,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1391674087}
-  - component: {fileID: 1391674086}
+  - component: {fileID: 1508158601}
+  - component: {fileID: 1508158600}
   m_Layer: 0
   m_Name: NH44_VerticalSlice_Bootstrap
   m_TagString: Untagged
@@ -228,13 +228,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1391674086
+--- !u!114 &1508158600
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1391674085}
+  m_GameObject: {fileID: 1508158599}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64789a0b1c2d3e4f5a6b7, type: 3}
@@ -242,16 +242,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NH44.Nh44VerticalSliceBootstrap
   graphicsPreset: 2
   minutesPerSecond: 2
-  chaiCartPrefab: {fileID: 919132149155446097, guid: c459bc71dd022804b9ce3f385ad5e218, type: 3}
+  chaiCartPrefab: {fileID: 919132149155446097, guid: 2597990d059fd464f87bfe21aecaaded, type: 3}
   sedanPrefab: {fileID: 919132149155446097, guid: 3307b4baef196144599c89e4cac7e3a5, type: 3}
   copperHearthPrefab: {fileID: 919132149155446097, guid: 633ce4f786fa69445b6c04ca31386085, type: 3}
---- !u!4 &1391674087
+  heroPrefab: {fileID: 919132149155446097, guid: 10a855819d2ac1c4297d9258740fcb17, type: 3}
+--- !u!4 &1508158601
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1391674085}
+  m_GameObject: {fileID: 1508158599}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -260,7 +261,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1695214329
+--- !u!1 &2075377735
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -268,9 +269,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1695214332}
-  - component: {fileID: 1695214331}
-  - component: {fileID: 1695214330}
+  - component: {fileID: 2075377738}
+  - component: {fileID: 2075377737}
+  - component: {fileID: 2075377736}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -278,13 +279,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1695214330
+--- !u!114 &2075377736
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1695214329}
+  m_GameObject: {fileID: 2075377735}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
@@ -307,13 +308,13 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!108 &1695214331
+--- !u!108 &2075377737
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1695214329}
+  m_GameObject: {fileID: 2075377735}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
@@ -372,13 +373,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1695214332
+--- !u!4 &2075377738
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1695214329}
+  m_GameObject: {fileID: 2075377735}
   serializedVersion: 2
   m_LocalRotation: {x: 0.19410229, y: -0.35053676, z: 0.07450889, w: 0.91317946}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -391,6 +392,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 634969624}
-  - {fileID: 1695214332}
-  - {fileID: 1391674087}
+  - {fileID: 355598762}
+  - {fileID: 2075377738}
+  - {fileID: 1508158601}

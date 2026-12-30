@@ -1,0 +1,499 @@
+{
+  "asset_id": "char.arnav_verma",
+  "blender_version": "5.3.1",
+  "unit_system": "METRIC",
+  "scale_length": 1.0,
+  "mesh_count": 44,
+  "total_triangles": 5256,
+  "max_triangles": 15000,
+  "errors": [],
+  "warnings": [],
+  "meshes": [
+    {
+      "name": "Torso_Jacket",
+      "triangles": 236,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Shirt_Front",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Jacket_Collar",
+      "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pelvis_Trousers",
+      "triangles": 104,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Belt",
+      "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Belt_Buckle",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "UpperArm_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "SleeveCuff_L",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Forearm_L",
+      "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Hand_L",
+      "triangles": 168,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "UpperArm_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "SleeveCuff_R",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Forearm_R",
+      "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Hand_R",
+      "triangles": 168,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Thigh_L",
+      "triangles": 124,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Calf_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeSole_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeUpper_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeStripe_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Thigh_R",
+      "triangles": 124,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Calf_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeSole_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeUpper_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ShoeStripe_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Neck",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Head_Sculpt",
+      "triangles": 212,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Nose",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Ear_L",
+      "triangles": 140,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Eye_L",
+      "triangles": 140,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Brow_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Ear_R",
+      "triangles": 140,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Eye_R",
+      "triangles": 140,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Brow_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Hair_Crown",
+      "triangles": 288,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Hair_Back",
+      "triangles": 252,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Hair_Sweep",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Backpack_Main",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Backpack_Pocket",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Backpack_Accent",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Backpack_Zip",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackStrap_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackStrapF_L",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackStrap_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PackStrapF_R",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "status": "passed",
+  "fbx_path": "C:\\Users\\dwhar\\NH44\\NH44\\Assets\\Art\\char.arnav_verma.fbx"
+}

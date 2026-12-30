@@ -210,6 +210,20 @@
       "ai_generated": "unknown",
       "quality_class": "Prototype",
       "review_status": "recovered_pending_urp_compile_check"
+    },
+    {
+      "asset_id": "char.arnav_verma",
+      "path": "NH44/Assets/Art/char.arnav_verma.fbx",
+      "creator": "NH44 Project Team",
+      "source": "Original procedural bpy generator (tools/blender/generators/gen_protagonist_arnav.py)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Gameplay-ready",
+      "review_status": "pending_unity_render_review"
     }
   ]
 }

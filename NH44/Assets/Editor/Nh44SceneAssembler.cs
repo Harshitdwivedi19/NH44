@@ -40,6 +40,8 @@ namespace NH44.Editor
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/veh.vahan_sedan.fbx");
             so.FindProperty("copperHearthPrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/env.keshvara_copper_hearth.fbx");
+            so.FindProperty("heroPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/char.arnav_verma.fbx");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);

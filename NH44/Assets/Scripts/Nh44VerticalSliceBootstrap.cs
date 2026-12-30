@@ -21,6 +21,7 @@ namespace NH44
         [SerializeField] private GameObject chaiCartPrefab;
         [SerializeField] private GameObject sedanPrefab;
         [SerializeField] private GameObject copperHearthPrefab;
+        [SerializeField] private GameObject heroPrefab;
 
         // Integrated NH44.Core subsystems
         private WorldClockService _clock;
@@ -46,6 +47,10 @@ namespace NH44
         private Transform _root;
         private ThirdPersonMotor _playerMotor;
         private CityActorRig _heroRig;
+        private Transform _heroModelRoot;
+        private Transform _boneHips, _boneChest, _boneUpLegL, _boneUpLegR, _boneLowLegL, _boneLowLegR, _boneUpArmL, _boneUpArmR;
+        private Quaternion _restHips, _restChest, _restUpLegL, _restUpLegR, _restLowLegL, _restLowLegR, _restUpArmL, _restUpArmR;
+        private float _heroAnimPhase;
         private Camera _cam;
         private Nh44Minimap _minimap;
         private Transform _anomalyOrb;
@@ -665,14 +670,42 @@ namespace NH44
             cc.center = new Vector3(0f, 0.9f, 0f);
             cc.radius = 0.35f;
 
-            _heroRig = CityActorRig.Build(
-                playerGo.transform,
-                "HeroRig",
-                new Color(0.14f, 0.40f, 0.56f),   // deep corridor teal-blue jacket
-                new Color(0.16f, 0.17f, 0.20f),   // charcoal trousers
-                new Color(0.66f, 0.48f, 0.36f),   // warm skin tone
-                new Color(0.09f, 0.08f, 0.07f),   // dark hair
-                true);
+            if (heroPrefab != null)
+            {
+                _heroModelRoot = Instantiate(heroPrefab, playerGo.transform).transform;
+                _heroModelRoot.name = "Arnav_Verma_Rig";
+                _heroModelRoot.localPosition = Vector3.zero;
+                _heroModelRoot.localRotation = Quaternion.identity;
+
+                // Cache Blender armature bones for procedural locomotion while waiting for mocap Animator
+                _boneHips = FindBone(_heroModelRoot, "Hips");
+                _boneChest = FindBone(_heroModelRoot, "Chest");
+                _boneUpLegL = FindBone(_heroModelRoot, "UpperLeg.L");
+                _boneUpLegR = FindBone(_heroModelRoot, "UpperLeg.R");
+                _boneLowLegL = FindBone(_heroModelRoot, "LowerLeg.L");
+                _boneLowLegR = FindBone(_heroModelRoot, "LowerLeg.R");
+                _boneUpArmL = FindBone(_heroModelRoot, "UpperArm.L");
+                _boneUpArmR = FindBone(_heroModelRoot, "UpperArm.R");
+                if (_boneHips != null) _restHips = _boneHips.localRotation;
+                if (_boneChest != null) _restChest = _boneChest.localRotation;
+                if (_boneUpLegL != null) _restUpLegL = _boneUpLegL.localRotation;
+                if (_boneUpLegR != null) _restUpLegR = _boneUpLegR.localRotation;
+                if (_boneLowLegL != null) _restLowLegL = _boneLowLegL.localRotation;
+                if (_boneLowLegR != null) _restLowLegR = _boneLowLegR.localRotation;
+                if (_boneUpArmL != null) _restUpArmL = _boneUpArmL.localRotation;
+                if (_boneUpArmR != null) _restUpArmR = _boneUpArmR.localRotation;
+            }
+            else
+            {
+                _heroRig = CityActorRig.Build(
+                    playerGo.transform,
+                    "HeroRig",
+                    new Color(0.14f, 0.40f, 0.56f),   // deep corridor teal-blue jacket
+                    new Color(0.16f, 0.17f, 0.20f),   // charcoal trousers
+                    new Color(0.66f, 0.48f, 0.36f),   // warm skin tone
+                    new Color(0.09f, 0.08f, 0.07f),   // dark hair
+                    true);
+            }
 
             _playerMotor = playerGo.AddComponent<ThirdPersonMotor>();
             _cam = Camera.main;
@@ -803,7 +836,9 @@ namespace NH44
                         _playerMotor.TickMove(move, _cam != null ? _cam.transform : null, kb.leftShiftKey.isPressed, kb.leftCtrlKey.isPressed, dt);
                     }
 
-                    if (_heroRig != null)
+                    if (_heroModelRoot != null)
+                        AnimateHeroArmature(_playerMotor.PlanarSpeed, _playerMotor.IsCrouching, dt);
+                    else if (_heroRig != null)
                         _heroRig.Animate(_playerMotor.PlanarSpeed, _playerMotor.IsCrouching, dt);
 
                     if (_cam != null)
@@ -927,6 +962,42 @@ namespace NH44
             else
             {
                 _lastStatus = $"Load Failed: {err}";
+            }
+        }
+
+        private static Transform FindBone(Transform root, string boneName)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == boneName) return t;
+            }
+            return null;
+        }
+
+        private void AnimateHeroArmature(float planarSpeed, bool crouching, float dt)
+        {
+            float speedNorm = Mathf.Clamp01(planarSpeed / 6.5f);
+            float freq = Mathf.Lerp(1.8f, 11.2f, speedNorm);
+            _heroAnimPhase += dt * freq;
+
+            float swing = Mathf.Sin(_heroAnimPhase) * Mathf.Lerp(0f, 34f, speedNorm);
+            float kneeBendL = Mathf.Max(0f, -Mathf.Cos(_heroAnimPhase)) * 28f * speedNorm + (crouching ? 32f : 0f);
+            float kneeBendR = Mathf.Max(0f, Mathf.Cos(_heroAnimPhase)) * 28f * speedNorm + (crouching ? 32f : 0f);
+            float lean = crouching ? 14f : speedNorm * 6f;
+
+            if (_boneUpLegL != null) _boneUpLegL.localRotation = _restUpLegL * Quaternion.Euler(swing - (crouching ? 26f : 0f), 0f, 0f);
+            if (_boneUpLegR != null) _boneUpLegR.localRotation = _restUpLegR * Quaternion.Euler(-swing - (crouching ? 26f : 0f), 0f, 0f);
+            if (_boneLowLegL != null) _boneLowLegL.localRotation = _restLowLegL * Quaternion.Euler(kneeBendL, 0f, 0f);
+            if (_boneLowLegR != null) _boneLowLegR.localRotation = _restLowLegR * Quaternion.Euler(kneeBendR, 0f, 0f);
+            if (_boneUpArmL != null) _boneUpArmL.localRotation = _restUpArmL * Quaternion.Euler(-swing * 0.75f, 0f, 0f);
+            if (_boneUpArmR != null) _boneUpArmR.localRotation = _restUpArmR * Quaternion.Euler(swing * 0.75f, 0f, 0f);
+            if (_boneChest != null) _boneChest.localRotation = _restChest * Quaternion.Euler(lean, 0f, 0f);
+            if (_boneHips != null)
+            {
+                Vector3 p = _boneHips.localPosition;
+                p.y = crouching ? 0.68f : 0.94f + (speedNorm > 0.05f ? Mathf.Abs(Mathf.Sin(_heroAnimPhase)) * 0.03f * speedNorm : 0f);
+                _boneHips.localPosition = p;
+                _boneHips.localRotation = _restHips;
             }
         }
 
