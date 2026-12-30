@@ -140,6 +140,76 @@
       "ai_generated": false,
       "quality_class": "Gameplay-ready",
       "review_status": "approved_mit"
+    },
+    {
+      "asset_id": "prop.chai_cart_local_backup",
+      "path": "NH44/Assets/Resources/NH44/ChaiCart.fbx",
+      "creator": "NH44 Project Team",
+      "source": "Recovered from local git stash (scripts/build-chai-cart.py -> art/ChaiCart.blend)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "recovered_pending_blender_unity_review"
+    },
+    {
+      "asset_id": "shader.nh44_monsoon_sky",
+      "path": "NH44/Assets/Resources/NH44/MonsoonSky.shader",
+      "creator": "NH44 Project Team",
+      "source": "Recovered from local git stash (local-backup-before-pull)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "recovered_pending_urp_compile_check"
+    },
+    {
+      "asset_id": "shader.nh44_lamp_mist",
+      "path": "NH44/Assets/Resources/NH44/LampMist.shader",
+      "creator": "NH44 Project Team",
+      "source": "Recovered from local git stash (local-backup-before-pull)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "recovered_pending_urp_compile_check"
+    },
+    {
+      "asset_id": "shader.nh44_ripple",
+      "path": "NH44/Assets/Resources/NH44/Ripple.shader",
+      "creator": "NH44 Project Team",
+      "source": "Recovered from local git stash (local-backup-before-pull)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "recovered_pending_urp_compile_check"
+    },
+    {
+      "asset_id": "shader.nh44_verge",
+      "path": "NH44/Assets/Resources/NH44/Verge.shader",
+      "creator": "NH44 Project Team",
+      "source": "Recovered from local git stash (local-backup-before-pull)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": "unknown",
+      "quality_class": "Prototype",
+      "review_status": "recovered_pending_urp_compile_check"
     }
   ]
 }

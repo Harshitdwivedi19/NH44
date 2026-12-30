@@ -1,4 +1,8 @@
 ﻿<Solution>
+  <Project Path="NH44.Core.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="LiveOps.csproj" />
+  <Project Path="PlayerAuthentication.csproj" />
+  <Project Path="PlayerSave.csproj" />
 </Solution>

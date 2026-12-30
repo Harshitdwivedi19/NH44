@@ -1,0 +1,169 @@
+{
+  "asset_id": "veh.vahan_sedan",
+  "blender_version": "5.3.1",
+  "unit_system": "METRIC",
+  "scale_length": 1.0,
+  "mesh_count": 14,
+  "total_triangles": 488,
+  "max_triangles": 35000,
+  "errors": [],
+  "warnings": [],
+  "meshes": [
+    {
+      "name": "Body_Chassis",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Body_Cabin",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Body_Roof",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Bumper_Front",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Bumper_Rear",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Headlamp_L",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Taillamp_L",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Headlamp_R",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Taillamp_R",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_FL",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_FR",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_RL",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_RR",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Vehicle_Col",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "status": "passed",
+  "fbx_path": "C:\\Users\\dwhar\\NH44\\NH44\\Assets\\Art\\veh.vahan_sedan.fbx"
+}

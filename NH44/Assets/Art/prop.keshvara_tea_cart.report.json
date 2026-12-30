@@ -1,0 +1,202 @@
+{
+  "asset_id": "prop.keshvara_tea_cart",
+  "blender_version": "5.3.1",
+  "unit_system": "METRIC",
+  "scale_length": 1.0,
+  "mesh_count": 17,
+  "total_triangles": 908,
+  "max_triangles": 15000,
+  "errors": [],
+  "warnings": [],
+  "meshes": [
+    {
+      "name": "Cart_CounterBase",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cart_CounterTop",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cart_LowerShelf",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pole_-1.0_-0.4",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pole_-1.0_+0.4",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pole_+1.0_-0.4",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Pole_+1.0_+0.4",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cart_CanopyRoof",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Stove_Frame",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Chai_Kettle",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Sugar_Jar",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cup_Stack",
+      "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cart_Col",
+      "triangles": 12,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "status": "passed",
+  "fbx_path": "C:\\Users\\dwhar\\NH44\\NH44\\Assets\\Art\\prop.keshvara_tea_cart.fbx"
+}
