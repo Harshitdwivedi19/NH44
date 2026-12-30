@@ -23,6 +23,18 @@ namespace NH44
         [SerializeField] private GameObject copperHearthPrefab;
         [SerializeField] private GameObject heroPrefab;
 
+        [Header("CC0 Poly Haven PBR Textures (Auto-wired)")]
+        [SerializeField] private Texture2D asphaltBase;
+        [SerializeField] private Texture2D asphaltNormal;
+        [SerializeField] private Texture2D paversBase;
+        [SerializeField] private Texture2D paversNormal;
+        [SerializeField] private Texture2D brickBase;
+        [SerializeField] private Texture2D brickNormal;
+        [SerializeField] private Texture2D plasterBase;
+        [SerializeField] private Texture2D plasterNormal;
+        [SerializeField] private Texture2D woodBase;
+        [SerializeField] private Texture2D woodNormal;
+
         // Integrated NH44.Core subsystems
         private WorldClockService _clock;
         private AudioBusManager _audio;
@@ -53,8 +65,10 @@ namespace NH44
         private float _heroAnimPhase;
         private Camera _cam;
         private Nh44Minimap _minimap;
+        private Nh44AtmosphereShowcase _atmosphere;
         private Transform _anomalyOrb;
         private Transform _anomalyRing;
+        private Transform _rainFollow;
         private Material _skyMat;
         private Texture2D _weatherTex;
         private readonly List<(Transform tr, TrafficLane lane, float t, float speed)> _vehicles =
@@ -95,7 +109,20 @@ namespace NH44
             SetupPlayerAndCamera();
             SpawnTraffic();
             SetupMinimap();
+            SetupShowcaseAtmosphere();
             Nh44Logger.Info("Bootstrap", "Keshvara city vertical slice assembled.", _roster.ActiveCharacterId);
+        }
+
+        private void SetupShowcaseAtmosphere()
+        {
+            float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
+            _atmosphere = gameObject.AddComponent<Nh44AtmosphereShowcase>();
+            _atmosphere.Initialize(
+                _cam,
+                new Vector3(-20.5f, 0.2f, cz - 34f),
+                new Vector3(-35f, 0.16f, cz - 12f),
+                _anomalyOrb,
+                cz);
         }
 
         private void OnDestroy()
@@ -220,6 +247,93 @@ namespace NH44
             RenderSettings.ambientSkyColor = Palette.SkyCool * 0.9f;
             RenderSettings.ambientEquatorColor = Palette.EquatorWarm * 0.85f;
             RenderSettings.ambientGroundColor = Palette.GroundBounce;
+
+            SetupPostProcessingAndProbe();
+            SetupMonsoonRain();
+        }
+
+        private void SetupPostProcessingAndProbe()
+        {
+            var volGo = new GameObject("NH44_PostProcess_Volume");
+            volGo.transform.SetParent(transform, false);
+            var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true;
+            vol.priority = 10f;
+            var profile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            vol.profile = profile;
+
+            var tone = profile.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
+            tone.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
+
+            var bloom = profile.Add<UnityEngine.Rendering.Universal.Bloom>(true);
+            bloom.threshold.Override(1.1f);
+            bloom.intensity.Override(0.36f);
+            bloom.scatter.Override(0.65f);
+
+            var color = profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            color.postExposure.Override(0.12f);
+            color.contrast.Override(12f);
+            color.saturation.Override(10f);
+
+            var vig = profile.Add<UnityEngine.Rendering.Universal.Vignette>(true);
+            vig.intensity.Override(0.22f);
+            vig.smoothness.Override(0.45f);
+
+            // Box reflection probe centered on the Ember Chai Cart + Copper Hearth hero corner
+            var probeGo = new GameObject("NH44_HeroReflectionProbe");
+            probeGo.transform.SetParent(transform, false);
+            probeGo.transform.position = new Vector3(-22f, 2.5f, KeshvaraVerticalSliceDescriptor.DistrictCenterZ - 24f);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
+            probe.size = new Vector3(110f, 36f, 140f);
+            probe.resolution = 256;
+            probe.RenderProbe();
+        }
+
+        private void SetupMonsoonRain()
+        {
+            var rainGo = new GameObject("NH44_MonsoonRain");
+            rainGo.transform.SetParent(transform, false);
+            _rainFollow = rainGo.transform;
+
+            var ps = rainGo.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = 0.65f;
+            main.startSpeed = 26f;
+            main.startSize = 0.016f;
+            main.startColor = new Color(0.84f, 0.90f, 0.98f, 0.22f);
+            main.maxParticles = 420;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emit = ps.emission;
+            emit.rateOverTime = 240f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(36f, 1f, 36f);
+
+            rainGo.transform.rotation = Quaternion.Euler(96f, 0f, -8f);
+
+            var rend = rainGo.GetComponent<ParticleSystemRenderer>();
+            rend.renderMode = ParticleSystemRenderMode.Stretch;
+            rend.lengthScale = 2.4f;
+            rend.velocityScale = 0.04f;
+            Shader unlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (unlit != null)
+            {
+                var mat = new Material(unlit);
+                mat.SetFloat("_Surface", 1f); // Transparent
+                mat.SetFloat("_Blend", 0f);   // Alpha
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetInt("_ZWrite", 0);
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetColor("_BaseColor", new Color(0.84f, 0.90f, 0.98f, 0.18f));
+                rend.sharedMaterial = mat;
+            }
         }
 
         private void BuildKeshvaraCity()
@@ -227,8 +341,18 @@ namespace NH44
             _root = new GameObject("Keshvara_City_Root").transform;
             float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
 
-            // Procedural PBR + normal map material library (FastNoiseLite-derived)
+            // Procedural PBR + normal map material library upgraded with real CC0 Poly Haven scans
             _mats = new CityMaterialLibrary();
+            ApplyScannedTex(_mats.UrbanAsphalt, asphaltBase, asphaltNormal, new Vector2(22f, 38f), 0.34f, 0.85f, new Color(0.72f, 0.72f, 0.70f));
+            ApplyScannedTex(_mats.CityRoad, asphaltBase, asphaltNormal, new Vector2(14f, 24f), 0.42f, 0.90f, new Color(0.56f, 0.58f, 0.62f));
+            ApplyScannedTex(_mats.SidewalkPavers, paversBase, paversNormal, new Vector2(2f, 130f), 0.28f, 0.78f, new Color(0.92f, 0.90f, 0.86f));
+            ApplyScannedTex(_mats.BazaarTiles, paversBase, paversNormal, new Vector2(12f, 16f), 0.30f, 0.75f, new Color(0.94f, 0.82f, 0.68f));
+            ApplyScannedTex(_mats.FacadeWalls[0], plasterBase, plasterNormal, new Vector2(2f, 2f), 0.14f, 0.70f, new Color(0.88f, 0.69f, 0.52f));
+            ApplyScannedTex(_mats.FacadeWalls[1], plasterBase, plasterNormal, new Vector2(2f, 2f), 0.12f, 0.65f, new Color(0.90f, 0.86f, 0.78f));
+            ApplyScannedTex(_mats.FacadeWalls[2], plasterBase, plasterNormal, new Vector2(2f, 2f), 0.14f, 0.68f, new Color(0.62f, 0.72f, 0.64f));
+            ApplyScannedTex(_mats.FacadeWalls[3], brickBase, brickNormal, new Vector2(3f, 2.5f), 0.16f, 0.95f, Color.white);
+            ApplyScannedTex(_mats.FacadeWalls[4], plasterBase, plasterNormal, new Vector2(2f, 2f), 0.18f, 0.65f, new Color(0.70f, 0.72f, 0.75f));
+            ApplyScannedTex(_mats.Bark, woodBase, woodNormal, new Vector2(1.5f, 3f), 0.10f, 0.85f, new Color(0.85f, 0.72f, 0.60f));
             var groundMat = Palette.MakeFarmlandMaterial(14f, 14f);
             var urbanGroundMat = _mats.UrbanAsphalt;
             var highwayMat = Palette.MakeHighwayMaterial("M_Highway_Spine", 18f, true);
@@ -919,6 +1043,14 @@ namespace NH44
 
             if (_anomalyOrb != null) _anomalyOrb.Rotate(0f, dt * 36f, 0f);
             if (_anomalyRing != null) _anomalyRing.Rotate(dt * 18f, dt * 28f, 0f);
+            if (_rainFollow != null && _cam != null)
+                _rainFollow.position = _cam.transform.position + new Vector3(0f, 11f, 4f);
+            if (_atmosphere != null)
+            {
+                Vector3 viewer = _activeCar != null ? _activeCar.transform.position : (_playerMotor != null ? _playerMotor.transform.position : Vector3.zero);
+                float spd = _activeCar != null ? _activeCar.CurrentSpeedMps : 0f;
+                _atmosphere.TickDynamicEffects(viewer, Mathf.Abs(spd));
+            }
 
             if (_minimap != null)
             {
@@ -962,6 +1094,22 @@ namespace NH44
             else
             {
                 _lastStatus = $"Load Failed: {err}";
+            }
+        }
+
+        private static void ApplyScannedTex(Material mat, Texture2D baseTex, Texture2D normalTex, Vector2 tiling, float smoothness, float bumpScale, Color tint)
+        {
+            if (mat == null || baseTex == null) return;
+            mat.SetTexture("_BaseMap", baseTex);
+            mat.SetTextureScale("_BaseMap", tiling);
+            mat.SetColor("_BaseColor", tint);
+            mat.SetFloat("_Smoothness", smoothness);
+            if (normalTex != null)
+            {
+                mat.SetTexture("_BumpMap", normalTex);
+                mat.SetTextureScale("_BumpMap", tiling);
+                mat.SetFloat("_BumpScale", bumpScale);
+                mat.EnableKeyword("_NORMALMAP");
             }
         }
 

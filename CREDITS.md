@@ -6,6 +6,7 @@
 | Project | Repository | License | Version | Status / Location |
 |---|---|---|---|---|
 | **FastNoise Lite** | https://github.com/Auburn/FastNoiseLite | MIT | `v1.1.1` (2024-03-05) | Installed at `NH44/Assets/ThirdParty/FastNoiseLite/FastNoiseLite.cs` |
+| **Poly Haven CC0 PBR Scans** (`asphalt_02`, `concrete_pavers`, `red_brick_03`, `painted_plaster_wall`, `dark_wooden_planks`) | https://polyhaven.com/textures | CC0-1.0 (Public Domain) | 1K Diffuse/Normal/Rough | Installed at `NH44/Assets/Art/Textures/` |
 
 ## Approved External Authoring Tools / Optional Plugins (Install Locally)
 | Project | Repository | License | Latest Verified Release | Role in Unity `6000.7.1f1` |

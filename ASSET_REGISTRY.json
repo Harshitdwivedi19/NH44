@@ -224,6 +224,76 @@
       "ai_generated": false,
       "quality_class": "Gameplay-ready",
       "review_status": "pending_unity_render_review"
+    },
+    {
+      "asset_id": "tex.polyhaven.asphalt_02",
+      "path": "NH44/Assets/Art/Textures/asphalt_Base.jpg",
+      "creator": "Poly Haven (CC0 Public Domain)",
+      "source": "https://polyhaven.com/a/asphalt_02 (1K Diffuse/Normal/Rough)",
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "None (CC0 Public Domain)",
+      "ai_generated": false,
+      "quality_class": "Production-approved",
+      "review_status": "approved_cc0"
+    },
+    {
+      "asset_id": "tex.polyhaven.concrete_pavers",
+      "path": "NH44/Assets/Art/Textures/pavers_Base.jpg",
+      "creator": "Poly Haven (CC0 Public Domain)",
+      "source": "https://polyhaven.com/a/concrete_pavers (1K Diffuse/Normal/Rough)",
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "None (CC0 Public Domain)",
+      "ai_generated": false,
+      "quality_class": "Production-approved",
+      "review_status": "approved_cc0"
+    },
+    {
+      "asset_id": "tex.polyhaven.red_brick_03",
+      "path": "NH44/Assets/Art/Textures/brick_Base.jpg",
+      "creator": "Poly Haven (CC0 Public Domain)",
+      "source": "https://polyhaven.com/a/red_brick_03 (1K Diffuse/Normal/Rough)",
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "None (CC0 Public Domain)",
+      "ai_generated": false,
+      "quality_class": "Production-approved",
+      "review_status": "approved_cc0"
+    },
+    {
+      "asset_id": "tex.polyhaven.painted_plaster_wall",
+      "path": "NH44/Assets/Art/Textures/plaster_Base.jpg",
+      "creator": "Poly Haven (CC0 Public Domain)",
+      "source": "https://polyhaven.com/a/painted_plaster_wall (1K Diffuse/Normal/Rough)",
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "None (CC0 Public Domain)",
+      "ai_generated": false,
+      "quality_class": "Production-approved",
+      "review_status": "approved_cc0"
+    },
+    {
+      "asset_id": "tex.polyhaven.dark_wooden_planks",
+      "path": "NH44/Assets/Art/Textures/wood_Base.jpg",
+      "creator": "Poly Haven (CC0 Public Domain)",
+      "source": "https://polyhaven.com/a/dark_wooden_planks (1K Diffuse/Normal/Rough)",
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "None (CC0 Public Domain)",
+      "ai_generated": false,
+      "quality_class": "Production-approved",
+      "review_status": "approved_cc0"
     }
   ]
 }

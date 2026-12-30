@@ -42,6 +42,16 @@ namespace NH44.Editor
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/env.keshvara_copper_hearth.fbx");
             so.FindProperty("heroPrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/char.arnav_verma.fbx");
+            so.FindProperty("asphaltBase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/asphalt_Base.jpg");
+            so.FindProperty("asphaltNormal").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/asphalt_Normal.png");
+            so.FindProperty("paversBase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/pavers_Base.jpg");
+            so.FindProperty("paversNormal").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/pavers_Normal.png");
+            so.FindProperty("brickBase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/brick_Base.jpg");
+            so.FindProperty("brickNormal").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/brick_Normal.png");
+            so.FindProperty("plasterBase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/plaster_Base.jpg");
+            so.FindProperty("plasterNormal").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/plaster_Normal.png");
+            so.FindProperty("woodBase").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/wood_Base.jpg");
+            so.FindProperty("woodNormal").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/wood_Normal.png");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
