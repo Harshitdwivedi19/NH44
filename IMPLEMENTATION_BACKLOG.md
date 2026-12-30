@@ -27,3 +27,7 @@
 ## Milestone 4 — Living World *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `NpcIdentityRecord` (bounded short/long-term memory), `AiLodHysteresisController` (`Tier 0`–`Tier 3` with hysteresis), `NpcScheduleResolver` (weather-aware daily routines), and `AiDebugSnapshot`.
 - [ ] Run multi-NPC Play Mode social & NLOD soak tests in Unity `6000.7.1f1`. *(Blocked on Unity Editor)*
+
+## Milestone 5 — World Scalability *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `WorldChunkIndex` (2D partition coords + floating-origin shift), `ChunkStreamingScheduler` (look-ahead visual/simulation radii), and `DeterministicDistrictSeed` (SplitMix64 PRNG + authored overrides).
+- [ ] Profile Addressables additive chunk loading and streaming memory in Unity `6000.7.1f1`. *(Blocked on Unity Editor & GPU)*
