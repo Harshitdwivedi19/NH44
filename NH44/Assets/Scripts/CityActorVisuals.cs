@@ -3,9 +3,8 @@ using UnityEngine;
 namespace NH44
 {
     /// <summary>
-    /// Builds a grounded, articulated humanoid character rig (head, hair, torso,
-    /// shoulders/arms, legs, shoes, optional backpack) and animates idle breathing,
-    /// walk/jog/sprint stride, and crouch pose without external animation clips.
+    /// Builds a smooth, rounded articulated humanoid character rig (capsules &amp; spheres,
+    /// zero blocky cube limbs) and animates idle breathing, walk/jog/sprint stride, and crouch.
     /// </summary>
     public sealed class CityActorRig
     {
@@ -51,68 +50,57 @@ namespace NH44
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
 
-            var topMat = Palette.MakeLitMaterial($"M_Top_{name}", topColor, 0.22f);
-            var pantsMat = Palette.MakeLitMaterial($"M_Pants_{name}", pantsColor, 0.16f);
-            var skinMat = Palette.MakeLitMaterial($"M_Skin_{name}", skinColor, 0.28f);
-            var hairMat = Palette.MakeLitMaterial($"M_Hair_{name}", hairColor, 0.18f);
-            var shoeMat = Palette.MakeLitMaterial($"M_Shoe_{name}", new Color(0.14f, 0.13f, 0.12f), 0.25f);
+            var topMat = Palette.MakeLitMaterial($"M_Top_{name}", topColor, 0.20f);
+            var pantsMat = Palette.MakeLitMaterial($"M_Pants_{name}", pantsColor, 0.14f);
+            var skinMat = Palette.MakeLitMaterial($"M_Skin_{name}", skinColor, 0.26f);
+            var hairMat = Palette.MakeLitMaterial($"M_Hair_{name}", hairColor, 0.22f);
+            var shoeMat = Palette.MakeLitMaterial($"M_Shoe_{name}", new Color(0.14f, 0.13f, 0.12f), 0.28f);
 
             var bodyPivot = new GameObject("BodyPivot").transform;
             bodyPivot.SetParent(root, false);
-            bodyPivot.localPosition = Vector3.zero;
 
-            // Pelvis / hips
-            AddPart(bodyPivot, "Hips", new Vector3(0f, 0.90f, 0f), new Vector3(0.32f, 0.16f, 0.22f), pantsMat);
+            // Smooth pelvis
+            AddShape(bodyPivot, PrimitiveType.Capsule, "Hips", new Vector3(0f, 0.89f, 0f), new Vector3(0.31f, 0.15f, 0.22f), Quaternion.Euler(0f, 0f, 90f), pantsMat);
 
-            // Legs (pivoted at hip height 0.86m so feet rest cleanly at y = 0)
+            // Rounded legs pivoted at hip (0.86m) so feet touch ground cleanly
             var leftLeg = MakeLimbPivot(bodyPivot, "LeftLegPivot", new Vector3(-0.095f, 0.86f, 0f));
-            AddPart(leftLeg, "LeftLeg", new Vector3(0f, -0.39f, 0f), new Vector3(0.13f, 0.74f, 0.14f), pantsMat);
-            AddPart(leftLeg, "LeftShoe", new Vector3(0f, -0.80f, 0.055f), new Vector3(0.125f, 0.10f, 0.24f), shoeMat);
+            AddShape(leftLeg, PrimitiveType.Capsule, "LeftLeg", new Vector3(0f, -0.40f, 0f), new Vector3(0.135f, 0.42f, 0.14f), Quaternion.identity, pantsMat);
+            AddShape(leftLeg, PrimitiveType.Capsule, "LeftShoe", new Vector3(0f, -0.80f, 0.055f), new Vector3(0.125f, 0.14f, 0.105f), Quaternion.Euler(90f, 0f, 0f), shoeMat);
 
             var rightLeg = MakeLimbPivot(bodyPivot, "RightLegPivot", new Vector3(0.095f, 0.86f, 0f));
-            AddPart(rightLeg, "RightLeg", new Vector3(0f, -0.39f, 0f), new Vector3(0.13f, 0.74f, 0.14f), pantsMat);
-            AddPart(rightLeg, "RightShoe", new Vector3(0f, -0.80f, 0.055f), new Vector3(0.125f, 0.10f, 0.24f), shoeMat);
+            AddShape(rightLeg, PrimitiveType.Capsule, "RightLeg", new Vector3(0f, -0.40f, 0f), new Vector3(0.135f, 0.42f, 0.14f), Quaternion.identity, pantsMat);
+            AddShape(rightLeg, PrimitiveType.Capsule, "RightShoe", new Vector3(0f, -0.80f, 0.055f), new Vector3(0.125f, 0.14f, 0.105f), Quaternion.Euler(90f, 0f, 0f), shoeMat);
 
-            // Torso / jacket
-            AddPart(bodyPivot, "Torso", new Vector3(0f, 1.24f, 0f), new Vector3(0.38f, 0.56f, 0.23f), topMat);
+            // Rounded torso & shoulders
+            AddShape(bodyPivot, PrimitiveType.Capsule, "Torso", new Vector3(0f, 1.24f, 0f), new Vector3(0.37f, 0.34f, 0.24f), Quaternion.identity, topMat);
+            AddShape(bodyPivot, PrimitiveType.Capsule, "Shoulders", new Vector3(0f, 1.44f, 0f), new Vector3(0.18f, 0.25f, 0.20f), Quaternion.Euler(0f, 0f, 90f), topMat);
 
-            // Optional hero backpack for iconic third-person silhouette
+            // Rounded hero backpack with subtle reflective strap
             if (isHero)
             {
-                var packMat = Palette.MakeLitMaterial("M_HeroPack", new Color(0.22f, 0.25f, 0.28f), 0.2f);
-                AddPart(bodyPivot, "Backpack", new Vector3(0f, 1.26f, -0.17f), new Vector3(0.28f, 0.38f, 0.14f), packMat);
-                AddPart(bodyPivot, "PackAccent", new Vector3(0f, 1.38f, -0.245f), new Vector3(0.18f, 0.05f, 0.02f),
-                    Palette.MakeLitMaterial("M_PackAccent", Palette.AccentOchre, 0.35f));
+                var packMat = Palette.MakeLitMaterial("M_HeroPack", new Color(0.20f, 0.23f, 0.26f), 0.22f);
+                AddShape(bodyPivot, PrimitiveType.Capsule, "Backpack", new Vector3(0f, 1.24f, -0.165f), new Vector3(0.27f, 0.24f, 0.15f), Quaternion.identity, packMat);
+                AddShape(bodyPivot, PrimitiveType.Capsule, "PackAccent", new Vector3(0f, 1.33f, -0.235f), new Vector3(0.045f, 0.10f, 0.03f), Quaternion.Euler(0f, 0f, 90f),
+                    Palette.MakeLitMaterial("M_PackAccent", Palette.AccentOchre, 0.4f));
             }
 
-            // Arms (pivoted at shoulder 1.46m)
-            var leftArm = MakeLimbPivot(bodyPivot, "LeftArmPivot", new Vector3(-0.245f, 1.46f, 0f));
-            AddPart(leftArm, "LeftSleeve", new Vector3(0f, -0.18f, 0f), new Vector3(0.11f, 0.36f, 0.11f), topMat);
-            AddPart(leftArm, "LeftHand", new Vector3(0f, -0.44f, 0f), new Vector3(0.085f, 0.20f, 0.085f), skinMat);
+            // Rounded arms & hands
+            var leftArm = MakeLimbPivot(bodyPivot, "LeftArmPivot", new Vector3(-0.245f, 1.45f, 0f));
+            AddShape(leftArm, PrimitiveType.Capsule, "LeftSleeve", new Vector3(0f, -0.18f, 0f), new Vector3(0.11f, 0.20f, 0.11f), Quaternion.identity, topMat);
+            AddShape(leftArm, PrimitiveType.Capsule, "LeftForearm", new Vector3(0f, -0.40f, 0f), new Vector3(0.09f, 0.16f, 0.09f), Quaternion.identity, skinMat);
+            AddShape(leftArm, PrimitiveType.Sphere, "LeftHand", new Vector3(0f, -0.55f, 0f), new Vector3(0.085f, 0.095f, 0.08f), Quaternion.identity, skinMat);
 
-            var rightArm = MakeLimbPivot(bodyPivot, "RightArmPivot", new Vector3(0.245f, 1.46f, 0f));
-            AddPart(rightArm, "RightSleeve", new Vector3(0f, -0.18f, 0f), new Vector3(0.11f, 0.36f, 0.11f), topMat);
-            AddPart(rightArm, "RightHand", new Vector3(0f, -0.44f, 0f), new Vector3(0.085f, 0.20f, 0.085f), skinMat);
+            var rightArm = MakeLimbPivot(bodyPivot, "RightArmPivot", new Vector3(0.245f, 1.45f, 0f));
+            AddShape(rightArm, PrimitiveType.Capsule, "RightSleeve", new Vector3(0f, -0.18f, 0f), new Vector3(0.11f, 0.20f, 0.11f), Quaternion.identity, topMat);
+            AddShape(rightArm, PrimitiveType.Capsule, "RightForearm", new Vector3(0f, -0.40f, 0f), new Vector3(0.09f, 0.16f, 0.09f), Quaternion.identity, skinMat);
+            AddShape(rightArm, PrimitiveType.Sphere, "RightHand", new Vector3(0f, -0.55f, 0f), new Vector3(0.085f, 0.095f, 0.08f), Quaternion.identity, skinMat);
 
-            // Neck & Head
-            AddPart(bodyPivot, "Neck", new Vector3(0f, 1.56f, 0f), new Vector3(0.11f, 0.08f, 0.11f), skinMat);
+            // Neck, rounded head & styled hair volume
+            AddShape(bodyPivot, PrimitiveType.Cylinder, "Neck", new Vector3(0f, 1.56f, 0f), new Vector3(0.105f, 0.055f, 0.105f), Quaternion.identity, skinMat);
             var head = MakeLimbPivot(bodyPivot, "HeadPivot", new Vector3(0f, 1.62f, 0f));
-            var skull = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            skull.name = "Head";
-            skull.transform.SetParent(head, false);
-            skull.transform.localPosition = new Vector3(0f, 0.10f, 0f);
-            skull.transform.localScale = new Vector3(0.23f, 0.25f, 0.24f);
-            Object.Destroy(skull.GetComponent<Collider>());
-            skull.GetComponent<Renderer>().sharedMaterial = skinMat;
-
-            // Hair cap
-            var hair = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            hair.name = "Hair";
-            hair.transform.SetParent(head, false);
-            hair.transform.localPosition = new Vector3(0f, 0.15f, -0.02f);
-            hair.transform.localScale = new Vector3(0.245f, 0.17f, 0.245f);
-            Object.Destroy(hair.GetComponent<Collider>());
-            hair.GetComponent<Renderer>().sharedMaterial = hairMat;
+            AddShape(head, PrimitiveType.Sphere, "Head", new Vector3(0f, 0.10f, 0f), new Vector3(0.22f, 0.255f, 0.23f), Quaternion.identity, skinMat);
+            AddShape(head, PrimitiveType.Sphere, "HairCrown", new Vector3(0f, 0.155f, -0.015f), new Vector3(0.238f, 0.175f, 0.238f), Quaternion.identity, hairMat);
+            AddShape(head, PrimitiveType.Sphere, "HairBack", new Vector3(0f, 0.10f, -0.055f), new Vector3(0.21f, 0.16f, 0.18f), Quaternion.identity, hairMat);
 
             return new CityActorRig(root, bodyPivot, leftLeg, rightLeg, leftArm, rightArm, head, 0f);
         }
@@ -126,8 +114,8 @@ namespace NH44
             float swing = Mathf.Sin(_phase) * Mathf.Lerp(0f, 38f, speedNorm);
             float armSwing = -swing * 0.85f;
             float bob = speedNorm > 0.05f
-                ? Mathf.Abs(Mathf.Sin(_phase)) * 0.06f * speedNorm
-                : Mathf.Sin(_phase) * 0.012f;
+                ? Mathf.Abs(Mathf.Sin(_phase)) * 0.055f * speedNorm
+                : Mathf.Sin(_phase) * 0.010f;
 
             float crouchDrop = crouching ? -0.32f : 0f;
             _bodyPivot.localPosition = Vector3.Lerp(
@@ -143,8 +131,8 @@ namespace NH44
 
             _leftLeg.localRotation = Quaternion.Euler(crouching ? -28f + swing * 0.4f : swing, 0f, 0f);
             _rightLeg.localRotation = Quaternion.Euler(crouching ? -28f - swing * 0.4f : -swing, 0f, 0f);
-            _leftArm.localRotation = Quaternion.Euler(armSwing, 0f, -4f);
-            _rightArm.localRotation = Quaternion.Euler(-armSwing, 0f, 4f);
+            _leftArm.localRotation = Quaternion.Euler(armSwing, 0f, -5f);
+            _rightArm.localRotation = Quaternion.Euler(-armSwing, 0f, 5f);
             _head.localRotation = Quaternion.Euler(-forwardLean * 0.5f, 0f, 0f);
         }
 
@@ -156,12 +144,13 @@ namespace NH44
             return go;
         }
 
-        private static void AddPart(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat)
+        private static void AddShape(Transform parent, PrimitiveType type, string name, Vector3 localPos, Vector3 scale, Quaternion localRot, Material mat)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var go = GameObject.CreatePrimitive(type);
             go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
             go.transform.localScale = scale;
             Object.Destroy(go.GetComponent<Collider>());
             go.GetComponent<Renderer>().sharedMaterial = mat;

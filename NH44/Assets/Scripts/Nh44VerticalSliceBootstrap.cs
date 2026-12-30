@@ -42,6 +42,7 @@ namespace NH44
 
         // City layout & scene objects
         private CityLayoutData _city;
+        private CityMaterialLibrary _mats;
         private Transform _root;
         private ThirdPersonMotor _playerMotor;
         private CityActorRig _heroRig;
@@ -96,6 +97,7 @@ namespace NH44
         {
             if (_weatherTex != null) Destroy(_weatherTex);
             if (_skyMat != null) Destroy(_skyMat);
+            _mats?.Dispose();
         }
 
         private void InitCoreSystems()
@@ -220,43 +222,33 @@ namespace NH44
             _root = new GameObject("Keshvara_City_Root").transform;
             float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
 
-            // Core grounded materials
+            // Procedural PBR + normal map material library (FastNoiseLite-derived)
+            _mats = new CityMaterialLibrary();
             var groundMat = Palette.MakeFarmlandMaterial(14f, 14f);
-            var urbanGroundMat = Palette.MakeLitMaterial("M_UrbanGround", new Color(0.29f, 0.28f, 0.26f), 0.10f);
+            var urbanGroundMat = _mats.UrbanAsphalt;
             var highwayMat = Palette.MakeHighwayMaterial("M_Highway_Spine", 18f, true);
-            var cityRoadMat = Palette.MakeLitMaterial("M_CityAsphalt", new Color(0.16f, 0.18f, 0.20f), 0.18f);
-            var stripeMat = Palette.MakeLitMaterial("M_RoadStripe", new Color(0.88f, 0.86f, 0.78f), 0.2f);
-            var sidewalkMat = Palette.MakeLitMaterial("M_Sidewalk", new Color(0.58f, 0.56f, 0.51f), 0.12f);
-            var plazaMat = Palette.MakeLitMaterial("M_PlazaStone", new Color(0.66f, 0.61f, 0.53f), 0.15f);
-            var concreteMat = Palette.MakeLitMaterial("M_Concrete", Palette.Concrete, 0.14f);
-            var medianGrassMat = Palette.MakeLitMaterial("M_MedianGrass", new Color(0.26f, 0.39f, 0.21f), 0.1f);
-            var waterMat = Palette.MakeLitMaterial("M_ReservoirWater", new Color(0.10f, 0.32f, 0.44f), 0.92f, 0.15f);
-            var windowLitMat = Palette.MakeEmissiveMaterial("M_WindowGlow", new Color(0.95f, 0.76f, 0.45f), new Color(1.0f, 0.72f, 0.32f), 1.4f, 0.6f);
-            var windowDarkMat = Palette.MakeLitMaterial("M_WindowDark", new Color(0.15f, 0.20f, 0.26f), 0.75f, 0.2f);
-            var metalMat = Palette.MakeLitMaterial("M_DarkMetal", new Color(0.18f, 0.20f, 0.22f), 0.45f, 0.75f);
-            var lampGlowMat = Palette.MakeEmissiveMaterial("M_LampGlow", new Color(1f, 0.92f, 0.72f), new Color(1f, 0.80f, 0.45f), 2.8f, 0.3f);
-            var tankMat = Palette.MakeLitMaterial("M_WaterTank", new Color(0.16f, 0.18f, 0.20f), 0.35f);
-            var trunkMat = Palette.MakeLitMaterial("M_Trunk", Palette.BarkBrown, 0.08f);
-            var foliageA = Palette.MakeLitMaterial("M_FoliageNeem", Palette.FoliageNeem, 0.12f);
-            var foliageB = Palette.MakeLitMaterial("M_FoliageEuc", Palette.FoliageEucalyptus, 0.12f);
+            var cityRoadMat = _mats.CityRoad;
+            var stripeMat = Palette.MakeLitMaterial("M_RoadStripe", new Color(0.86f, 0.84f, 0.76f), 0.22f);
+            var sidewalkMat = _mats.SidewalkPavers;
+            var plazaMat = _mats.BazaarTiles;
+            var concreteMat = _mats.ConcreteTrim;
+            var medianGrassMat = _mats.FoliageA;
+            var waterMat = _mats.ReservoirWater;
+            var windowLitMat = _mats.WindowLit;
+            var windowDarkMat = _mats.WindowDark;
+            var metalMat = _mats.DarkMetal;
+            var lampGlowMat = Palette.MakeEmissiveMaterial("M_LampGlow", new Color(1f, 0.92f, 0.72f), new Color(1f, 0.78f, 0.42f), 2.4f, 0.3f);
+            var tankMat = _mats.DarkMetal;
+            var trunkMat = _mats.Bark;
+            var foliageA = _mats.FoliageA;
+            var foliageB = _mats.FoliageB;
+            var foliageDark = _mats.FoliageDark;
+            var recessMat = _mats.StorefrontRecess;
             var anomMat = Palette.MakeEmissiveMaterial("M_AnomalyCore", new Color(0.35f, 0.12f, 0.65f), new Color(0.62f, 0.22f, 0.98f), 1.35f);
             var gantrySignMat = Palette.MakeLitMaterial("M_HighwayGreen", Palette.HighwayGreen, 0.22f);
 
-            Material[] wallStyles =
-            {
-                Palette.MakeLitMaterial("M_WallSandstone", Palette.Sandstone, 0.12f),
-                Palette.MakeLitMaterial("M_WallLimestone", Palette.Limestone, 0.10f),
-                Palette.MakeLitMaterial("M_WallSage", Palette.SagePlaster, 0.12f),
-                Palette.MakeLitMaterial("M_WallTerracotta", Palette.BrickTerracotta, 0.10f),
-                Palette.MakeLitMaterial("M_WallSlate", new Color(0.56f, 0.58f, 0.60f), 0.14f)
-            };
-            Material[] awningStyles =
-            {
-                Palette.MakeLitMaterial("M_AwningOchre", Palette.AccentOchre, 0.2f),
-                Palette.MakeLitMaterial("M_AwningTeal", new Color(0.12f, 0.44f, 0.42f), 0.2f),
-                Palette.MakeLitMaterial("M_AwningBrick", new Color(0.68f, 0.24f, 0.18f), 0.2f),
-                Palette.MakeLitMaterial("M_AwningBlue", new Color(0.19f, 0.38f, 0.56f), 0.2f)
-            };
+            Material[] wallStyles = _mats.FacadeWalls;
+            Material[] awningStyles = _mats.Awnings;
 
             // 1. Wide surrounding agricultural plain + flat urban apron
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -349,27 +341,64 @@ namespace NH44
                     tank.GetComponent<Renderer>().sharedMaterial = tankMat;
                 }
 
-                // Shopfront awning facing street
-                if (b.HasAwning)
+                // Ground-floor shopfront recess, fascia band & angled striped awning
+                float faceSign = b.FacesEast ? 1f : -1f;
+                float faceX = cx + faceSign * (b.BoundsXZ.width * 0.5f + 0.04f);
+                if (b.IsCommercial)
                 {
-                    float sign = b.FacesEast ? 1f : -1f;
-                    var awnMat = awningStyles[i % awningStyles.Length];
-                    AddBox($"Awning_{i}", new Vector3(cx + sign * (b.BoundsXZ.width * 0.5f + 0.8f), 3.1f, czb),
-                        new Vector3(1.7f, 0.16f, Mathf.Max(3.5f, b.BoundsXZ.height - 1.6f)), awnMat, false);
+                    AddBox("ShopRecess", new Vector3(faceX + faceSign * 0.02f, 1.55f, czb),
+                        new Vector3(0.12f, 2.7f, Mathf.Max(4.2f, b.BoundsXZ.height - 2.0f)), recessMat, false);
+                    // Structural colonnade pillars breaking up the wide box
+                    int pillars = Mathf.Max(2, Mathf.FloorToInt(b.BoundsXZ.height / 4.2f));
+                    for (int pc = 0; pc <= pillars; pc++)
+                    {
+                        float pz = Mathf.Lerp(b.BoundsXZ.yMin + 0.9f, b.BoundsXZ.yMax - 0.9f, pc / (float)pillars);
+                        AddBox("Pillar", new Vector3(faceX + faceSign * 0.18f, 1.65f, pz),
+                            new Vector3(0.32f, 3.2f, 0.32f), concreteMat, false);
+                    }
+                    // Fascia signage lintel strip
+                    AddBox("Fascia", new Vector3(faceX + faceSign * 0.20f, 3.25f, czb),
+                        new Vector3(0.36f, 0.48f, b.BoundsXZ.height + 0.15f), concreteMat, false);
                 }
 
-                // Window bands on street-facing facade
-                float faceX = cx + (b.FacesEast ? 1f : -1f) * (b.BoundsXZ.width * 0.5f + 0.04f);
+                if (b.HasAwning)
+                {
+                    var awnMat = awningStyles[i % awningStyles.Length];
+                    var awn = AddBox($"Awning_{i}", new Vector3(cx + faceSign * (b.BoundsXZ.width * 0.5f + 0.95f), 2.92f, czb),
+                        new Vector3(1.9f, 0.10f, Mathf.Max(3.6f, b.BoundsXZ.height - 1.5f)), awnMat, false);
+                    awn.transform.rotation = Quaternion.Euler(0f, 0f, faceSign * -12f);
+                }
+
+                // Upper-floor cornices, balconies, window frames & mullioned glass panes
                 for (int fl = 1; fl < b.Floors; fl++)
                 {
-                    float wy = fl * 3.4f + 1.2f;
+                    float floorY = fl * 3.4f;
+                    // Floor slab cornice band
+                    AddBox("Cornice", new Vector3(cx, floorY, czb),
+                        new Vector3(b.BoundsXZ.width + 0.34f, 0.24f, b.BoundsXZ.height + 0.34f), concreteMat, false);
+
+                    // Projecting balcony with thin metal rail on alternating floors
+                    if (fl == 1 && b.BoundsXZ.height > 8f)
+                    {
+                        float balX = faceX + faceSign * 0.65f;
+                        AddBox("BalconySlab", new Vector3(balX, floorY + 0.08f, czb),
+                            new Vector3(1.25f, 0.18f, b.BoundsXZ.height * 0.62f), concreteMat, false);
+                        AddBox("BalconyRailTop", new Vector3(faceX + faceSign * 1.22f, floorY + 0.96f, czb),
+                            new Vector3(0.08f, 0.08f, b.BoundsXZ.height * 0.62f), metalMat, false);
+                        AddBox("BalconyRailMid", new Vector3(faceX + faceSign * 1.22f, floorY + 0.52f, czb),
+                            new Vector3(0.06f, 0.06f, b.BoundsXZ.height * 0.62f), metalMat, false);
+                    }
+
+                    float wy = floorY + 1.48f;
                     int cols = Mathf.Max(1, Mathf.FloorToInt(b.BoundsXZ.height / 3.2f));
                     for (int wc = 0; wc < cols; wc++)
                     {
                         float wz = b.BoundsXZ.yMin + 1.8f + wc * 3.0f;
                         if (wz > b.BoundsXZ.yMax - 1.4f) break;
                         bool lit = ((i * 13 + fl * 7 + wc * 3) % 3) != 0;
-                        AddBox("Win", new Vector3(faceX, wy, wz), new Vector3(0.08f, 1.25f, 1.45f), lit ? windowLitMat : windowDarkMat, false);
+                        // Sill + lintel frame giving depth instead of flat sticker
+                        AddBox("WinSill", new Vector3(faceX + faceSign * 0.10f, wy - 0.72f, wz), new Vector3(0.24f, 0.10f, 1.62f), concreteMat, false);
+                        AddBox("Win", new Vector3(faceX + faceSign * 0.03f, wy, wz), new Vector3(0.08f, 1.32f, 1.42f), lit ? windowLitMat : windowDarkMat, false);
                     }
                 }
             }
@@ -393,11 +422,22 @@ namespace NH44
             SpawnOptionalPrefab(chaiCartPrefab != null ? chaiCartPrefab : Resources.Load<GameObject>("NH44/ChaiCart"),
                 "POI_Keshvara_Ember_Chai_Cart", chaiPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
 
-            // 6b. Copper Hearth Highway Kitchen (env.keshvara_copper_hearth.fbx)
+            // 6b. Copper Hearth Highway Kitchen (env.keshvara_copper_hearth.fbx) with grounded terracotta palette
             Vector3 hearthPos = new Vector3(-35f, 0.16f, cz - 12f);
             if (copperHearthPrefab != null)
             {
-                SpawnOptionalPrefab(copperHearthPrefab, "POI_Copper_Hearth", hearthPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
+                var hearth = SpawnOptionalPrefab(copperHearthPrefab, "POI_Copper_Hearth", hearthPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
+                if (hearth != null)
+                {
+                    foreach (var r in hearth.GetComponentsInChildren<Renderer>(true))
+                    {
+                        string n = r.gameObject.name;
+                        if (n.Contains("Roof") || n.Contains("Sign")) r.sharedMaterial = awningStyles[2];
+                        else if (n.Contains("Wall")) r.sharedMaterial = wallStyles[0];
+                        else if (n.Contains("Apron") || n.Contains("Slab")) r.sharedMaterial = plazaMat;
+                        else if (n.Contains("Counter") || n.Contains("Table")) r.sharedMaterial = trunkMat;
+                    }
+                }
             }
             else
             {
@@ -439,26 +479,37 @@ namespace NH44
                 AddBox("LampHead", lp + new Vector3(0f, 6.26f, 0f), new Vector3(Mathf.Abs(lp.x) < 1f ? 2.2f : 0.7f, 0.08f, 0.28f), lampGlowMat, false);
             }
 
-            // 8. Roadside neem / eucalyptus trees
+            // 8. Organic multi-cluster neem / eucalyptus trees (replaces lollipop spheres!)
             for (int i = 0; i < _city.TreeSpots.Count; i++)
             {
                 var tp = _city.TreeSpots[i];
-                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                trunk.name = $"TreeTrunk_{i}";
-                trunk.transform.SetParent(_root, false);
-                trunk.transform.position = tp + new Vector3(0f, 1.8f, 0f);
-                trunk.transform.localScale = new Vector3(0.45f, 1.8f, 0.45f);
-                Destroy(trunk.GetComponent<Collider>());
-                trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+                var treeRoot = new GameObject($"Tree_{i}").transform;
+                treeRoot.SetParent(_root, false);
+                treeRoot.position = tp;
+                treeRoot.rotation = Quaternion.Euler(0f, (i * 67) % 360, 0f);
 
-                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                crown.name = $"TreeCrown_{i}";
-                crown.transform.SetParent(_root, false);
-                crown.transform.position = tp + new Vector3(0f, 4.4f + (i % 3) * 0.4f, 0f);
-                float r = 3.2f + (i % 3) * 0.65f;
-                crown.transform.localScale = new Vector3(r, r * 0.78f, r);
-                Destroy(crown.GetComponent<Collider>());
-                crown.GetComponent<Renderer>().sharedMaterial = (i % 2 == 0) ? foliageA : foliageB;
+                // Planter curb around sidewalk trees
+                if (Mathf.Abs(tp.x) < 25f)
+                {
+                    AddLocalPart(treeRoot, PrimitiveType.Cylinder, "Curb", new Vector3(0f, 0.16f, 0f), new Vector3(1.55f, 0.16f, 1.55f), Quaternion.identity, concreteMat);
+                    AddLocalPart(treeRoot, PrimitiveType.Cylinder, "Soil", new Vector3(0f, 0.24f, 0f), new Vector3(1.30f, 0.09f, 1.30f), Quaternion.identity, trunkMat);
+                }
+
+                // Slightly leaning tapered trunk + branching limbs
+                float h = 2.0f + (i % 3) * 0.25f;
+                AddLocalPart(treeRoot, PrimitiveType.Capsule, "Trunk", new Vector3(0f, h * 0.8f, 0f), new Vector3(0.42f, h, 0.42f), Quaternion.Euler((i % 2 == 0 ? 4f : -3f), 0f, (i % 3 - 1) * 3f), trunkMat);
+                AddLocalPart(treeRoot, PrimitiveType.Capsule, "BranchA", new Vector3(0.42f, h * 1.45f, 0.22f), new Vector3(0.20f, 0.85f, 0.20f), Quaternion.Euler(22f, 0f, -34f), trunkMat);
+                AddLocalPart(treeRoot, PrimitiveType.Capsule, "BranchB", new Vector3(-0.38f, h * 1.38f, -0.20f), new Vector3(0.18f, 0.78f, 0.18f), Quaternion.Euler(-20f, 0f, 32f), trunkMat);
+
+                // Layered multi-cluster canopy for rich organic silhouette
+                Material mainLeaf = (i % 2 == 0) ? foliageA : foliageB;
+                float cy = h * 1.95f;
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownCore", new Vector3(0f, cy - 0.15f, 0f), new Vector3(2.9f, 1.85f, 2.7f), Quaternion.identity, foliageDark);
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownTop", new Vector3(0.1f, cy + 0.85f, -0.1f), new Vector3(2.6f, 1.65f, 2.4f), Quaternion.identity, mainLeaf);
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownL", new Vector3(-1.15f, cy + 0.22f, 0.35f), new Vector3(2.25f, 1.55f, 2.15f), Quaternion.identity, mainLeaf);
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownR", new Vector3(1.18f, cy + 0.15f, -0.25f), new Vector3(2.35f, 1.50f, 2.10f), Quaternion.identity, mainLeaf);
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownF", new Vector3(-0.15f, cy + 0.18f, 1.08f), new Vector3(2.15f, 1.45f, 1.95f), Quaternion.identity, foliageB);
+                AddLocalPart(treeRoot, PrimitiveType.Sphere, "CrownB", new Vector3(0.25f, cy + 0.30f, -1.05f), new Vector3(2.10f, 1.40f, 2.00f), Quaternion.identity, foliageA);
             }
 
             // 9. Parked drivable Vahan Sedans along curbs
@@ -876,6 +927,18 @@ namespace NH44
             {
                 _lastStatus = $"Load Failed: {err}";
             }
+        }
+
+        private static void AddLocalPart(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, Quaternion rot, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = scale;
+            Destroy(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
         private GameObject AddBox(string name, Vector3 pos, Vector3 scale, Material mat, bool keepCollider)
