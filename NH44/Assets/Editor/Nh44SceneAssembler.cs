@@ -35,7 +35,7 @@ namespace NH44.Editor
 
             var so = new SerializedObject(bootstrap);
             so.FindProperty("chaiCartPrefab").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/NH44/ChaiCart.fbx");
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/prop.keshvara_tea_cart.fbx");
             so.FindProperty("sedanPrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/veh.vahan_sedan.fbx");
             so.FindProperty("copperHearthPrefab").objectReferenceValue =

@@ -3,15 +3,15 @@
   "blender_version": "5.3.1",
   "unit_system": "METRIC",
   "scale_length": 1.0,
-  "mesh_count": 17,
-  "total_triangles": 908,
+  "mesh_count": 153,
+  "total_triangles": 14256,
   "max_triangles": 15000,
   "errors": [],
   "warnings": [],
   "meshes": [
     {
-      "name": "Cart_CounterBase",
-      "triangles": 12,
+      "name": "Chassis_Rail_L",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -21,8 +21,8 @@
       ]
     },
     {
-      "name": "Cart_CounterTop",
-      "triangles": 12,
+      "name": "Chassis_Rail_R",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -32,8 +32,800 @@
       ]
     },
     {
-      "name": "Cart_LowerShelf",
-      "triangles": 12,
+      "name": "Axle_Front",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Axle_Rear",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Lower_Shelf",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cart_Cabinet",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CornerPost_-1.0_-0.5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CornerPost_-1.0_+0.5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CornerPost_+1.0_-0.5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "CornerPost_+1.0_+0.5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_-3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_-3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_-2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_-2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_-1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_-1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_0",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_0",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_F_3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Slat_B_3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Trim_Top",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Trim_Bot",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Counter_Top",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Counter_Backsplash",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Handle_Arm_L",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Handle_Arm_R",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Handle_Grip",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Tire",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Rim",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Hub",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_0",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_1",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_2",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_3",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_4",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_5",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_6",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_0_Spoke_7",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Tire",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Rim",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Hub",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_0",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_1",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_2",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_3",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_4",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_5",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_6",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_1_Spoke_7",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Tire",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Rim",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Hub",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_0",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_1",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_2",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_3",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_4",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_5",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_6",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_2_Spoke_7",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Tire",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Rim",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Hub",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_0",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_1",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_2",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_3",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_4",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_5",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_6",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_3_Spoke_7",
+      "triangles": 28,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -44,7 +836,18 @@
     },
     {
       "name": "Pole_-1.0_-0.4",
-      "triangles": 76,
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PoleCollar_-1.0_-0.4",
+      "triangles": 52,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -55,7 +858,18 @@
     },
     {
       "name": "Pole_-1.0_+0.4",
-      "triangles": 76,
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PoleCollar_-1.0_+0.4",
+      "triangles": 52,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -66,7 +880,18 @@
     },
     {
       "name": "Pole_+1.0_-0.4",
-      "triangles": 76,
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "PoleCollar_+1.0_-0.4",
+      "triangles": 52,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -77,7 +902,7 @@
     },
     {
       "name": "Pole_+1.0_+0.4",
-      "triangles": 76,
+      "triangles": 60,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -87,8 +912,8 @@
       ]
     },
     {
-      "name": "Cart_CanopyRoof",
-      "triangles": 12,
+      "name": "PoleCollar_+1.0_+0.4",
+      "triangles": 52,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -98,8 +923,8 @@
       ]
     },
     {
-      "name": "Wheel_0",
-      "triangles": 76,
+      "name": "Canopy_Beam_F",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -109,8 +934,8 @@
       ]
     },
     {
-      "name": "Wheel_1",
-      "triangles": 76,
+      "name": "Canopy_Beam_B",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -120,8 +945,8 @@
       ]
     },
     {
-      "name": "Wheel_2",
-      "triangles": 76,
+      "name": "RoofF_0",
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -131,8 +956,382 @@
       ]
     },
     {
-      "name": "Wheel_3",
-      "triangles": 76,
+      "name": "RoofB_0",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_0",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_1",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_2",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_3",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_4",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_4",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_4",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_5",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_6",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_6",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_6",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_7",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_7",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_7",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofF_8",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "RoofB_8",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ValenceF_8",
+      "triangles": 108,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Roof_Ridge",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternChain_-0.9",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternCap_-0.9",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternGlow_-0.9",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternBase_-0.9",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternChain_+0.9",
+      "triangles": 28,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternCap_+0.9",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternGlow_+0.9",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "LanternBase_+0.9",
+      "triangles": 44,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -143,7 +1342,7 @@
     },
     {
       "name": "Stove_Frame",
-      "triangles": 12,
+      "triangles": 108,
       "has_uv": true,
       "material_count": 1,
       "scale": [
@@ -153,7 +1352,40 @@
       ]
     },
     {
-      "name": "Chai_Kettle",
+      "name": "Ember_Bed",
+      "triangles": 68,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kettle_Body",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kettle_Shoulder",
+      "triangles": 92,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kettle_Lid",
       "triangles": 76,
       "has_uv": true,
       "material_count": 1,
@@ -164,7 +1396,29 @@
       ]
     },
     {
-      "name": "Sugar_Jar",
+      "name": "Kettle_Handle",
+      "triangles": 480,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kettle_Spout",
+      "triangles": 44,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Milk_Can",
       "triangles": 76,
       "has_uv": true,
       "material_count": 1,
@@ -175,8 +1429,250 @@
       ]
     },
     {
-      "name": "Cup_Stack",
+      "name": "Milk_Can_Lid",
       "triangles": 76,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_0_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_0_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_0_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_0_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_0_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_0_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_1_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_1_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_1_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_1_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_1_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_1_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_2_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_2_0",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_2_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_2_1",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Kulhad_2_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "KulhadTop_2_2",
+      "triangles": 52,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "GlassJar_0.72",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "JarLid_0.72",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "GlassJar_0.90",
+      "triangles": 60,
+      "has_uv": true,
+      "material_count": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "JarLid_0.90",
+      "triangles": 60,
       "has_uv": true,
       "material_count": 1,
       "scale": [

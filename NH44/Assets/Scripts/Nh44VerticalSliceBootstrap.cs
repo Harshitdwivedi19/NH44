@@ -422,7 +422,7 @@ namespace NH44
             SpawnOptionalPrefab(chaiCartPrefab != null ? chaiCartPrefab : Resources.Load<GameObject>("NH44/ChaiCart"),
                 "POI_Keshvara_Ember_Chai_Cart", chaiPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
 
-            // 6b. Copper Hearth Highway Kitchen (env.keshvara_copper_hearth.fbx) with grounded terracotta palette
+            // 6b. Copper Hearth Highway Kitchen (showcase env.keshvara_copper_hearth.fbx)
             Vector3 hearthPos = new Vector3(-35f, 0.16f, cz - 12f);
             if (copperHearthPrefab != null)
             {
@@ -432,10 +432,11 @@ namespace NH44
                     foreach (var r in hearth.GetComponentsInChildren<Renderer>(true))
                     {
                         string n = r.gameObject.name;
-                        if (n.Contains("Roof") || n.Contains("Sign")) r.sharedMaterial = awningStyles[2];
-                        else if (n.Contains("Wall")) r.sharedMaterial = wallStyles[0];
-                        else if (n.Contains("Apron") || n.Contains("Slab")) r.sharedMaterial = plazaMat;
-                        else if (n.Contains("Counter") || n.Contains("Table")) r.sharedMaterial = trunkMat;
+                        if (n.StartsWith("Wall_")) r.sharedMaterial = wallStyles[0];
+                        else if (n.StartsWith("Dado_")) r.sharedMaterial = wallStyles[3];
+                        else if (n.StartsWith("Apron_")) r.sharedMaterial = plazaMat;
+                        else if (n.StartsWith("Roof_Slope")) r.sharedMaterial = wallStyles[3];
+                        else if (n.Contains("Win_Glass") || n.Contains("LampCore")) r.sharedMaterial = windowLitMat;
                     }
                 }
             }
