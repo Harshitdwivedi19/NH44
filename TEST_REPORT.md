@@ -11,7 +11,8 @@
 | Fictional registry JSON & parity | `python3 -m json.tool` + `cmp -s` | **Passed** | Valid JSON; root and `StreamingAssets` copies identical |
 | `live-preview/server.py` registry smoke test | Python `importlib` assertion check | **Passed** | Loaded 12 cities (`Vayantara` → `Keshvara` → `Avarnagar`), 30 landmarks, `MC`, `Arnav Verma`, `The Meridian Corridor` |
 | Blender pipeline Python syntax | `python3 -m py_compile tools/blender/export_asset.py tools/blender/validate_asset_report.py` | **Passed** | Zero syntax errors |
-| Asset provenance validator | `python3 tools/blender/validate_asset_report.py --registry ASSET_REGISTRY.json` | **Passed** | `6` assets checked, `0` errors, `5` commercial-release gate warnings |
+| Milestone 2 `bpy` generator syntax | `python3 -m py_compile tools/blender/generators/*.py` | **Passed** | Zero syntax errors (`gen_ember_chai_cart.py`, `gen_vahan_sedan.py`, `gen_copper_hearth_kitchen.py`) |
+| Asset provenance validator | `python3 tools/blender/validate_asset_report.py --registry ASSET_REGISTRY.json` | **Passed** | `9` assets checked, `0` errors, `5` commercial-release gate warnings |
 | Unity `.meta` file completeness | Scan `NH44/Assets/` | **Passed** | Zero missing `.meta` files |
 | `live-preview/server.py --selftest-abi` | Requires `libnh44_sim.so` | **Blocked** | Linux `.so` not present; Blood compiler not installed |
 | Blood `blood check` / `blood test` | Requires `blood` compiler | **Blocked** | `blood` CLI not installed on VM |

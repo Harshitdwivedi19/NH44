@@ -84,6 +84,48 @@
       "ai_generated": false,
       "quality_class": "Blockout",
       "review_status": "scheduled_for_removal"
+    },
+    {
+      "asset_id": "prop.keshvara_tea_cart",
+      "path": "tools/blender/generators/gen_ember_chai_cart.py",
+      "creator": "NH44 Project Team",
+      "source": "Original procedural bpy generator (no external textures/brands)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Blockout",
+      "review_status": "pending_blender_render_review"
+    },
+    {
+      "asset_id": "veh.vahan_sedan",
+      "path": "tools/blender/generators/gen_vahan_sedan.py",
+      "creator": "NH44 Project Team",
+      "source": "Original procedural bpy generator (Vahan Works fictional vehicle)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Blockout",
+      "review_status": "pending_blender_render_review"
+    },
+    {
+      "asset_id": "env.keshvara_copper_hearth",
+      "path": "tools/blender/generators/gen_copper_hearth_kitchen.py",
+      "creator": "NH44 Project Team",
+      "source": "Original procedural bpy generator (accessible exterior+interior)",
+      "license": "Original internal source",
+      "commercial_use": "yes_internal",
+      "attribution_required": false,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Internal project",
+      "ai_generated": false,
+      "quality_class": "Blockout",
+      "review_status": "pending_blender_render_review"
     }
   ]
 }

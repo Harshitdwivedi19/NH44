@@ -15,8 +15,10 @@
 - [x] Build headless `bpy` Blender-to-Unity exporter (`tools/blender/export_asset.py`), standalone `validate_asset_report.py`, Unity `Nh44AssetPostprocessor`, and `Nh44SceneValidator`. *(Blender/Unity runtime checks pending workstation)*
 - [ ] Add Unity Edit Mode / Play Mode tests for registry resolution, ABI marshaling, and save/load schema. *(Blocked on Unity Editor)*
 
-## Milestone 2 — Visual Quality Benchmark (Keshvara)
-- [ ] Authored Blender street kit, building exterior, accessible interior, original vehicle, and original character candidate with PBR maps and LODs.
+## Milestone 2 — Visual Quality Benchmark (Keshvara) *(Blockout Generators Implemented — Render Review Blocked)*
+- [x] Author repeatable `bpy` generators for `prop.keshvara_tea_cart`, `veh.vahan_sedan`, and accessible `env.keshvara_copper_hearth` exterior/interior; register in `ASSET_REGISTRY.json`.
+- [x] Add `GraphicsQualityPresets.cs` (`Low` → `Cinematic`) under `NH44.Core`.
+- [ ] Run generators in Blender, bake PBR maps, export FBX, and visually review inside Unity `6000.7.1f1`. *(Blocked on Blender/Unity/GPU)*
 
 ## Milestone 3 — Playable Vertical Slice (Keshvara & The Meridian Corridor)
 - [ ] Third-person character controller with input buffering & Cinemachine collision camera.
