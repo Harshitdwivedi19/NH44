@@ -6,15 +6,21 @@ using UnityEngine.InputSystem;
 namespace NH44
 {
     /// <summary>
-    /// Single runtime bootstrap that wires together all NH44.Core milestone modules (M1–M9)
-    /// into a visible, playable Keshvara &amp; The Meridian Corridor blockout directly inside Unity.
-    /// Does not require Blood native libraries, Blender FBX imports, or external assets.
+    /// Single runtime bootstrap that builds the realistic Keshvara city district along
+    /// The Meridian Corridor, applies the MonsoonSky shader + FastNoiseLite cloud texture,
+    /// spawns real Blender assets (ChaiCart, Vahan Sedan, Copper Hearth), and wires the
+    /// GTA 6-style bottom-left corner minimap.
     /// </summary>
     public sealed class Nh44VerticalSliceBootstrap : MonoBehaviour
     {
         [Header("Playability")]
         [SerializeField] private GraphicsPresetTier graphicsPreset = GraphicsPresetTier.High;
-        [SerializeField] private float minutesPerSecond = 6f;
+        [SerializeField] private float minutesPerSecond = 2f;
+
+        [Header("Blender Assets (Auto-wired by NH44/Assemble Vertical Slice Scene)")]
+        [SerializeField] private GameObject chaiCartPrefab;
+        [SerializeField] private GameObject sedanPrefab;
+        [SerializeField] private GameObject copperHearthPrefab;
 
         // Integrated NH44.Core subsystems
         private WorldClockService _clock;
@@ -27,7 +33,6 @@ namespace NH44
         private WorldEventScheduler _events;
         private NpcIdentityRecord _heroIdentity;
         private AiLodHysteresisController _aiLod;
-        private DeterministicActionArbitrator _arbitrator;
         private SupernaturalAnomalyState _anomaly;
         private AbilityRuntime _abilities;
         private HollowExpanseDungeonState _dungeon;
@@ -35,15 +40,26 @@ namespace NH44
         private EconomyLedger _economy;
         private ProtagonistRoster _roster;
 
-        // Scene objects
+        // City layout & scene objects
+        private CityLayoutData _city;
         private Transform _root;
         private ThirdPersonMotor _playerMotor;
         private Camera _cam;
+        private Nh44Minimap _minimap;
         private Transform _anomalyOrb;
+        private Transform _anomalyRing;
+        private Material _skyMat;
+        private Texture2D _weatherTex;
         private readonly List<(Transform tr, TrafficLane lane, float t, float speed)> _vehicles =
             new List<(Transform, TrafficLane, float, float)>();
+        private readonly List<Transform> _trafficTransforms = new List<Transform>();
 
-        private string _lastStatus = "Ready";
+        // Camera orbit state (GTA-style smooth over-the-shoulder)
+        private float _camYaw = 8f;
+        private float _camPitch = 14f;
+        private float _camDist = 6.2f;
+
+        private string _lastStatus = "WASD Move • RMB/Q/E Orbit • M Map";
         private AiLodTier _currentNpcTier = AiLodTier.Tier0FullNeural;
         private bool _showHud = true;
 
@@ -51,16 +67,25 @@ namespace NH44
         {
             FictionalNamingRegistry.EnsureLoaded();
             InitCoreSystems();
-            BuildKeshvaraBlockout();
+            SetupAtmosphere();
+            _city = CityLayoutData.BuildKeshvara(KeshvaraVerticalSliceDescriptor.DistrictCenterZ);
+            BuildKeshvaraCity();
             SetupPlayerAndCamera();
             SpawnTraffic();
-            Nh44Logger.Info("Bootstrap", "Keshvara vertical slice assembled.", _roster.ActiveCharacterId);
+            SetupMinimap();
+            Nh44Logger.Info("Bootstrap", "Keshvara city vertical slice assembled.", _roster.ActiveCharacterId);
+        }
+
+        private void OnDestroy()
+        {
+            if (_weatherTex != null) Destroy(_weatherTex);
+            if (_skyMat != null) Destroy(_skyMat);
         }
 
         private void InitCoreSystems()
         {
             GraphicsQualityPresets.Apply(graphicsPreset);
-            _clock = new WorldClockService(1, 1020f, minutesPerSecond); // 17:00 golden hour
+            _clock = new WorldClockService(1, 1050f, minutesPerSecond); // 17:30 golden hour
             _audio = new AudioBusManager();
             _accessibility = new AccessibilitySettings();
             _accessibility.Clamp();
@@ -89,17 +114,8 @@ namespace NH44
                 WorkplaceLocationId = "poi.keshvara_market",
                 FactionId = "org.meridian_transit"
             };
-            _heroIdentity.RecordMemory(new NpcMemoryEntry
-            {
-                EventTag = "arrived_keshvara",
-                EntityId = "city.keshvara",
-                Day = 1,
-                Importance01 = 0.8f
-            });
 
             _aiLod = new AiLodHysteresisController();
-            _arbitrator = new DeterministicActionArbitrator();
-
             _anomaly = new SupernaturalAnomalyState
             {
                 AnomalyInternalId = "poi.keshvara_anomaly",
@@ -134,83 +150,360 @@ namespace NH44
             });
         }
 
-        private void BuildKeshvaraBlockout()
+        private void SetupAtmosphere()
         {
-            _root = new GameObject("Keshvara_VerticalSlice_Root").transform;
+            // Generate seamless cloud noise texture via FastNoiseLite
+            var noise = new FastNoiseLite(4406);
+            noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+            noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+            noise.SetFractalOctaves(4);
+            noise.SetFrequency(0.035f);
+
+            const int res = 128;
+            _weatherTex = new Texture2D(res, res, TextureFormat.R8, false)
+            {
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear
+            };
+            var cols = new Color[res * res];
+            for (int y = 0; y < res; y++)
+            {
+                for (int x = 0; x < res; x++)
+                {
+                    float n = noise.GetNoise(x, y) * 0.5f + 0.5f;
+                    cols[y * res + x] = new Color(n, n, n, 1f);
+                }
+            }
+            _weatherTex.SetPixels(cols);
+            _weatherTex.Apply();
+
+            Shader skyShader = Shader.Find("NH44/Monsoon Sky");
+            Color horizon = new Color(0.84f, 0.72f, 0.58f);
+            if (skyShader != null)
+            {
+                _skyMat = new Material(skyShader);
+                _skyMat.SetVector("_SunDir", new Vector3(-0.62f, 0.36f, 0.70f).normalized);
+                _skyMat.SetVector("_Climate", new Vector4(0.85f, 0.72f, 0.38f, 0.30f)); // golden hour + light monsoon clouds
+                _skyMat.SetColor("_Horizon", horizon);
+                _skyMat.SetTexture("_Weather", _weatherTex);
+                RenderSettings.skybox = _skyMat;
+            }
+
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = horizon;
+            RenderSettings.fogDensity = 0.0024f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Palette.SkyCool * 0.9f;
+            RenderSettings.ambientEquatorColor = Palette.EquatorWarm * 0.85f;
+            RenderSettings.ambientGroundColor = Palette.GroundBounce;
+        }
+
+        private void BuildKeshvaraCity()
+        {
+            _root = new GameObject("Keshvara_City_Root").transform;
             float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
 
-            var groundMat = Palette.MakeFarmlandMaterial(10f, 10f);
-            var roadMat = Palette.MakeHighwayMaterial("M_VS_Highway", 14f, true);
-            var concreteMat = Palette.MakeLitMaterial("M_VS_Concrete", Palette.Concrete, 0.16f);
-            var roofMat = Palette.MakeLitMaterial("M_VS_Roof", Palette.BrickTerracotta, 0.25f);
-            var ochreMat = Palette.MakeLitMaterial("M_VS_Ochre", Palette.AccentOchre, 0.3f);
-            var anomMat = Palette.MakeEmissiveMaterial("M_VS_Anomaly", Palette.AnomalyViolet, Palette.AnomalyGlow, 2.5f);
+            // Core grounded materials
+            var groundMat = Palette.MakeFarmlandMaterial(14f, 14f);
+            var urbanGroundMat = Palette.MakeLitMaterial("M_UrbanGround", new Color(0.29f, 0.28f, 0.26f), 0.10f);
+            var highwayMat = Palette.MakeHighwayMaterial("M_Highway_Spine", 18f, true);
+            var cityRoadMat = Palette.MakeLitMaterial("M_CityAsphalt", new Color(0.16f, 0.18f, 0.20f), 0.18f);
+            var stripeMat = Palette.MakeLitMaterial("M_RoadStripe", new Color(0.88f, 0.86f, 0.78f), 0.2f);
+            var sidewalkMat = Palette.MakeLitMaterial("M_Sidewalk", new Color(0.58f, 0.56f, 0.51f), 0.12f);
+            var plazaMat = Palette.MakeLitMaterial("M_PlazaStone", new Color(0.66f, 0.61f, 0.53f), 0.15f);
+            var concreteMat = Palette.MakeLitMaterial("M_Concrete", Palette.Concrete, 0.14f);
+            var medianGrassMat = Palette.MakeLitMaterial("M_MedianGrass", new Color(0.26f, 0.39f, 0.21f), 0.1f);
+            var waterMat = Palette.MakeLitMaterial("M_ReservoirWater", new Color(0.10f, 0.32f, 0.44f), 0.92f, 0.15f);
+            var windowLitMat = Palette.MakeEmissiveMaterial("M_WindowGlow", new Color(0.95f, 0.76f, 0.45f), new Color(1.0f, 0.72f, 0.32f), 1.4f, 0.6f);
+            var windowDarkMat = Palette.MakeLitMaterial("M_WindowDark", new Color(0.15f, 0.20f, 0.26f), 0.75f, 0.2f);
+            var metalMat = Palette.MakeLitMaterial("M_DarkMetal", new Color(0.18f, 0.20f, 0.22f), 0.45f, 0.75f);
+            var lampGlowMat = Palette.MakeEmissiveMaterial("M_LampGlow", new Color(1f, 0.92f, 0.72f), new Color(1f, 0.80f, 0.45f), 2.8f, 0.3f);
+            var tankMat = Palette.MakeLitMaterial("M_WaterTank", new Color(0.16f, 0.18f, 0.20f), 0.35f);
+            var trunkMat = Palette.MakeLitMaterial("M_Trunk", Palette.BarkBrown, 0.08f);
+            var foliageA = Palette.MakeLitMaterial("M_FoliageNeem", Palette.FoliageNeem, 0.12f);
+            var foliageB = Palette.MakeLitMaterial("M_FoliageEuc", Palette.FoliageEucalyptus, 0.12f);
+            var anomMat = Palette.MakeEmissiveMaterial("M_AnomalyCore", new Color(0.35f, 0.12f, 0.65f), new Color(0.62f, 0.22f, 0.98f), 1.35f);
+            var gantrySignMat = Palette.MakeLitMaterial("M_HighwayGreen", Palette.HighwayGreen, 0.22f);
 
-            // Ground plane
+            Material[] wallStyles =
+            {
+                Palette.MakeLitMaterial("M_WallSandstone", Palette.Sandstone, 0.12f),
+                Palette.MakeLitMaterial("M_WallLimestone", Palette.Limestone, 0.10f),
+                Palette.MakeLitMaterial("M_WallSage", Palette.SagePlaster, 0.12f),
+                Palette.MakeLitMaterial("M_WallTerracotta", Palette.BrickTerracotta, 0.10f),
+                Palette.MakeLitMaterial("M_WallSlate", new Color(0.56f, 0.58f, 0.60f), 0.14f)
+            };
+            Material[] awningStyles =
+            {
+                Palette.MakeLitMaterial("M_AwningOchre", Palette.AccentOchre, 0.2f),
+                Palette.MakeLitMaterial("M_AwningTeal", new Color(0.12f, 0.44f, 0.42f), 0.2f),
+                Palette.MakeLitMaterial("M_AwningBrick", new Color(0.68f, 0.24f, 0.18f), 0.2f),
+                Palette.MakeLitMaterial("M_AwningBlue", new Color(0.19f, 0.38f, 0.56f), 0.2f)
+            };
+
+            // 1. Wide surrounding agricultural plain + flat urban apron
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground_Keshvara";
+            ground.name = "Ground_Outskirts";
             ground.transform.SetParent(_root, false);
-            ground.transform.position = new Vector3(0f, 0f, cz);
-            ground.transform.localScale = new Vector3(60f, 1f, 60f);
+            ground.transform.position = new Vector3(0f, -0.02f, cz);
+            ground.transform.localScale = new Vector3(110f, 1f, 110f);
             ground.GetComponent<Renderer>().sharedMaterial = groundMat;
 
-            // Divided highway spine & median
-            AddBox("Highway_Spine", new Vector3(0f, 0.05f, cz), new Vector3(17f, 0.1f, 400f), roadMat, true);
-            AddBox("Highway_Median", new Vector3(0f, 0.35f, cz), new Vector3(0.8f, 0.7f, 400f), concreteMat, true);
+            AddBox("Ground_UrbanBase", new Vector3(0f, 0.0f, cz), new Vector3(236f, 0.04f, 412f), urbanGroundMat, true);
 
-            // Flanking service roads
-            AddBox("ServiceRoad_West", new Vector3(-13.5f, 0.04f, cz), new Vector3(5.5f, 0.08f, 400f), concreteMat, true);
-            AddBox("ServiceRoad_East", new Vector3(13.5f, 0.04f, cz), new Vector3(5.5f, 0.08f, 400f), concreteMat, true);
-
-            // Place canonical vertical-slice POIs from KeshvaraVerticalSliceDescriptor
-            foreach (var poi in KeshvaraVerticalSliceDescriptor.PointsOfInterest)
+            // 2. Road network from CityLayoutData (exact 1:1 with minimap!)
+            foreach (var r in _city.Roads)
             {
-                Vector3 wp = new Vector3(0f, 0f, cz) + poi.LocalOffsetM;
-                if (poi.InternalId == "org.keshvara_tea")
+                float y = r.Kind == RoadKind.Highway ? 0.06f : (r.Kind == RoadKind.CrossStreet ? 0.045f : 0.04f);
+                Material mat = r.Kind == RoadKind.Highway ? highwayMat : cityRoadMat;
+                AddBox($"Road_{r.Name}", new Vector3(r.BoundsXZ.center.x, y, r.BoundsXZ.center.y),
+                    new Vector3(r.BoundsXZ.width, 0.08f, r.BoundsXZ.height), mat, true);
+
+                // Dashed centerlines on city avenues & cross streets
+                if (r.Kind == RoadKind.Avenue)
                 {
-                    AddBox("POI_Keshvara_Ember_Chai_Cart", wp + new Vector3(0f, 0.7f, 0f), new Vector3(2.1f, 1.0f, 1.0f), ochreMat, true);
-                    AddBox("POI_Chai_Canopy", wp + new Vector3(0f, 2.1f, 0f), new Vector3(2.4f, 0.1f, 1.3f), roofMat, false);
+                    for (float z = r.BoundsXZ.yMin + 6f; z < r.BoundsXZ.yMax - 6f; z += 8f)
+                        AddBox("Stripe", new Vector3(r.BoundsXZ.center.x, 0.086f, z), new Vector3(0.22f, 0.01f, 3.6f), stripeMat, false);
                 }
-                else if (poi.InternalId == "poi.keshvara_dhaba")
+                else if (r.Kind == RoadKind.CrossStreet)
                 {
-                    // Accessible Copper Hearth Highway Kitchen with open doorway
-                    AddBox("Kitchen_Floor", wp + new Vector3(0f, 0.08f, 0f), new Vector3(14f, 0.16f, 11f), concreteMat, true);
-                    AddBox("Kitchen_Wall_Back", wp + new Vector3(0f, 2.0f, 3.85f), new Vector3(11.6f, 3.8f, 0.3f), concreteMat, true);
-                    AddBox("Kitchen_Wall_L", wp + new Vector3(-5.65f, 2.0f, 0f), new Vector3(0.3f, 3.8f, 7.7f), concreteMat, true);
-                    AddBox("Kitchen_Wall_R", wp + new Vector3(5.65f, 2.0f, 0f), new Vector3(0.3f, 3.8f, 7.7f), concreteMat, true);
-                    AddBox("Kitchen_Roof", wp + new Vector3(0f, 4.1f, 0f), new Vector3(13.4f, 0.35f, 10.6f), roofMat, false);
-                    AddBox("Kitchen_Counter", wp + new Vector3(0f, 0.6f, 2.3f), new Vector3(7.2f, 1.0f, 0.85f), ochreMat, true);
+                    for (float x = r.BoundsXZ.xMin + 6f; x < r.BoundsXZ.xMax - 6f; x += 8f)
+                    {
+                        if (Mathf.Abs(x) < 12f) continue;
+                        AddBox("Stripe", new Vector3(x, 0.09f, r.BoundsXZ.center.y), new Vector3(3.6f, 0.01f, 0.22f), stripeMat, false);
+                    }
+                    // Zebra crosswalks near the service roads
+                    for (int s = -2; s <= 2; s++)
+                    {
+                        AddBox("Crosswalk", new Vector3(-15.5f, 0.092f, r.BoundsXZ.center.y + s * 1.4f), new Vector3(4.8f, 0.01f, 0.65f), stripeMat, false);
+                        AddBox("Crosswalk", new Vector3(15.5f, 0.092f, r.BoundsXZ.center.y + s * 1.4f), new Vector3(4.8f, 0.01f, 0.65f), stripeMat, false);
+                    }
                 }
-                else if (poi.InternalId == "poi.keshvara_toll")
+            }
+
+            // Highway raised median with planted strip + service road sidewalks
+            AddBox("Highway_MedianCurb", new Vector3(0f, 0.24f, cz), new Vector3(1.1f, 0.36f, _city.WorldBoundsXZ.height), concreteMat, true);
+            AddBox("Highway_MedianStrip", new Vector3(0f, 0.43f, cz), new Vector3(0.65f, 0.06f, _city.WorldBoundsXZ.height), medianGrassMat, false);
+            AddBox("Sidewalk_West", new Vector3(-20.2f, 0.11f, cz), new Vector3(3.1f, 0.18f, _city.WorldBoundsXZ.height - 10f), sidewalkMat, true);
+            AddBox("Sidewalk_East", new Vector3(20.2f, 0.11f, cz), new Vector3(3.1f, 0.18f, _city.WorldBoundsXZ.height - 10f), sidewalkMat, true);
+
+            // 3. Plazas & Reservoir
+            foreach (var p in _city.Plazas)
+            {
+                if (p.IsWater)
                 {
-                    AddBox("Toll_Pillar_L", wp + new Vector3(-11f, 4.5f, 0f), new Vector3(1.2f, 9f, 1.8f), concreteMat, true);
-                    AddBox("Toll_Pillar_R", wp + new Vector3(11f, 4.5f, 0f), new Vector3(1.2f, 9f, 1.8f), concreteMat, true);
-                    AddBox("Toll_Beam", wp + new Vector3(0f, 8.8f, 0f), new Vector3(24f, 1.4f, 3.5f), ochreMat, false);
-                }
-                else if (poi.InternalId == "poi.keshvara_anomaly")
-                {
-                    AddBox("Hollow_Expanse_Gate_Base", wp + new Vector3(0f, 0.4f, 0f), new Vector3(12f, 0.8f, 12f), concreteMat, true);
-                    var orb = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    orb.name = "Hollow_Expanse_Monolith";
-                    orb.transform.SetParent(_root, false);
-                    orb.transform.position = wp + new Vector3(0f, 5.5f, 0f);
-                    orb.transform.localScale = new Vector3(2.4f, 6.2f, 2.4f);
-                    orb.transform.rotation = Quaternion.Euler(12f, 45f, 10f);
-                    orb.GetComponent<Renderer>().sharedMaterial = anomMat;
-                    _anomalyOrb = orb.transform;
+                    AddBox("Reservoir_Rim", new Vector3(p.BoundsXZ.center.x, 0.18f, p.BoundsXZ.center.y),
+                        new Vector3(p.BoundsXZ.width + 4f, 0.36f, p.BoundsXZ.height + 4f), concreteMat, true);
+                    AddBox("Reservoir_Water", new Vector3(p.BoundsXZ.center.x, 0.28f, p.BoundsXZ.center.y),
+                        new Vector3(p.BoundsXZ.width, 0.2f, p.BoundsXZ.height), waterMat, false);
                 }
                 else
                 {
-                    AddBox($"POI_{poi.InternalId}", wp + new Vector3(0f, 2.5f, 0f), new Vector3(10f, 5f, 8f), concreteMat, true);
+                    AddBox($"Plaza_{p.Name}", new Vector3(p.BoundsXZ.center.x, 0.09f, p.BoundsXZ.center.y),
+                        new Vector3(p.BoundsXZ.width, 0.14f, p.BoundsXZ.height), plazaMat, true);
                 }
             }
+
+            // 4. Multi-story Keshvara city buildings (with awnings, windows, parapets, rooftop tanks)
+            for (int i = 0; i < _city.Buildings.Count; i++)
+            {
+                var b = _city.Buildings[i];
+                var mat = wallStyles[b.StyleIndex % wallStyles.Length];
+                float cx = b.BoundsXZ.center.x;
+                float czb = b.BoundsXZ.center.y;
+
+                // Main mass
+                AddBox($"Bldg_{i}", new Vector3(cx, b.Height * 0.5f, czb),
+                    new Vector3(b.BoundsXZ.width, b.Height, b.BoundsXZ.height), mat, true);
+
+                // Roof parapet rim
+                AddBox($"Parapet_{i}", new Vector3(cx, b.Height + 0.32f, czb),
+                    new Vector3(b.BoundsXZ.width + 0.25f, 0.64f, b.BoundsXZ.height + 0.25f), concreteMat, false);
+
+                // Rooftop water tank (signature North Indian silhouette)
+                if (i % 2 == 0)
+                {
+                    var tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    tank.name = $"Tank_{i}";
+                    tank.transform.SetParent(_root, false);
+                    tank.transform.position = new Vector3(cx + (b.FacesEast ? -1.4f : 1.4f), b.Height + 1.25f, czb);
+                    tank.transform.localScale = new Vector3(1.4f, 0.9f, 1.4f);
+                    Destroy(tank.GetComponent<Collider>());
+                    tank.GetComponent<Renderer>().sharedMaterial = tankMat;
+                }
+
+                // Shopfront awning facing street
+                if (b.HasAwning)
+                {
+                    float sign = b.FacesEast ? 1f : -1f;
+                    var awnMat = awningStyles[i % awningStyles.Length];
+                    AddBox($"Awning_{i}", new Vector3(cx + sign * (b.BoundsXZ.width * 0.5f + 0.8f), 3.1f, czb),
+                        new Vector3(1.7f, 0.16f, Mathf.Max(3.5f, b.BoundsXZ.height - 1.6f)), awnMat, false);
+                }
+
+                // Window bands on street-facing facade
+                float faceX = cx + (b.FacesEast ? 1f : -1f) * (b.BoundsXZ.width * 0.5f + 0.04f);
+                for (int fl = 1; fl < b.Floors; fl++)
+                {
+                    float wy = fl * 3.4f + 1.2f;
+                    int cols = Mathf.Max(1, Mathf.FloorToInt(b.BoundsXZ.height / 3.2f));
+                    for (int wc = 0; wc < cols; wc++)
+                    {
+                        float wz = b.BoundsXZ.yMin + 1.8f + wc * 3.0f;
+                        if (wz > b.BoundsXZ.yMax - 1.4f) break;
+                        bool lit = ((i * 13 + fl * 7 + wc * 3) % 3) != 0;
+                        AddBox("Win", new Vector3(faceX, wy, wz), new Vector3(0.08f, 1.25f, 1.45f), lit ? windowLitMat : windowDarkMat, false);
+                    }
+                }
+            }
+
+            // 5. Bazaar market stalls on Keshvara Central Bazaar plaza
+            Vector3 bazaarCenter = new Vector3(41f, 0.16f, cz - 12f);
+            for (int row = -1; row <= 1; row++)
+            {
+                if (row == 0) continue;
+                for (int col = -2; col <= 2; col++)
+                {
+                    Vector3 sp = bazaarCenter + new Vector3(row * 8.5f, 0f, col * 7.8f);
+                    AddBox("Stall_Base", sp + new Vector3(0f, 0.55f, 0f), new Vector3(2.8f, 1.1f, 4.2f), concreteMat, true);
+                    AddBox("Stall_Canopy", sp + new Vector3(0f, 2.35f, 0f), new Vector3(3.6f, 0.14f, 5.0f), awningStyles[(col + 5 + row + 2) % awningStyles.Length], false);
+                }
+            }
+
+            // 6. Real Blender Hero POIs
+            // 6a. Keshvara Ember Chai Cart (recovered ChaiCart.fbx)
+            Vector3 chaiPos = new Vector3(-20.5f, 0.2f, cz - 34f);
+            SpawnOptionalPrefab(chaiCartPrefab != null ? chaiCartPrefab : Resources.Load<GameObject>("NH44/ChaiCart"),
+                "POI_Keshvara_Ember_Chai_Cart", chaiPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
+
+            // 6b. Copper Hearth Highway Kitchen (env.keshvara_copper_hearth.fbx)
+            Vector3 hearthPos = new Vector3(-35f, 0.16f, cz - 12f);
+            if (copperHearthPrefab != null)
+            {
+                SpawnOptionalPrefab(copperHearthPrefab, "POI_Copper_Hearth", hearthPos, Quaternion.Euler(0f, 90f, 0f), 1.0f, true);
+            }
+            else
+            {
+                AddBox("CopperHearth_Fallback", hearthPos + new Vector3(0f, 2.2f, 0f), new Vector3(11f, 4.4f, 14f), wallStyles[3], true);
+            }
+
+            // 6c. South Toll Gate highway gantry (fictional Meridian Corridor signage)
+            float tollZ = cz - 110f;
+            AddBox("Toll_Pillar_L", new Vector3(-11.5f, 4.5f, tollZ), new Vector3(1.1f, 9f, 1.6f), concreteMat, true);
+            AddBox("Toll_Pillar_R", new Vector3(11.5f, 4.5f, tollZ), new Vector3(1.1f, 9f, 1.6f), concreteMat, true);
+            AddBox("Toll_Beam", new Vector3(0f, 8.2f, tollZ), new Vector3(24.5f, 1.6f, 0.9f), gantrySignMat, false);
+
+            // 6d. Keshvara Reservoir Anomaly monolith & halo
+            Vector3 anomPos = new Vector3(44f, 0.4f, cz + 72f);
+            AddBox("Anomaly_Pedestal", anomPos, new Vector3(6.5f, 0.8f, 6.5f), concreteMat, true);
+            var orb = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            orb.name = "Hollow_Expanse_Monolith";
+            orb.transform.SetParent(_root, false);
+            orb.transform.position = anomPos + new Vector3(0f, 4.6f, 0f);
+            orb.transform.localScale = new Vector3(2.2f, 5.8f, 2.2f);
+            orb.transform.rotation = Quaternion.Euler(14f, 45f, 12f);
+            orb.GetComponent<Renderer>().sharedMaterial = anomMat;
+            _anomalyOrb = orb.transform;
+
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = "Hollow_Expanse_Ring";
+            ring.transform.SetParent(_root, false);
+            ring.transform.position = anomPos + new Vector3(0f, 4.6f, 0f);
+            ring.transform.localScale = new Vector3(5.6f, 0.08f, 5.6f);
+            Destroy(ring.GetComponent<Collider>());
+            ring.GetComponent<Renderer>().sharedMaterial = anomMat;
+            _anomalyRing = ring.transform;
+
+            // 7. Streetlamps
+            foreach (var lp in _city.LampSpots)
+            {
+                AddBox("LampPole", lp + new Vector3(0f, 3.2f, 0f), new Vector3(0.14f, 6.4f, 0.14f), metalMat, false);
+                AddBox("LampArm", lp + new Vector3(0f, 6.35f, 0f), new Vector3(Mathf.Abs(lp.x) < 1f ? 2.4f : 1.1f, 0.10f, 0.14f), metalMat, false);
+                AddBox("LampHead", lp + new Vector3(0f, 6.26f, 0f), new Vector3(Mathf.Abs(lp.x) < 1f ? 2.2f : 0.7f, 0.08f, 0.28f), lampGlowMat, false);
+            }
+
+            // 8. Roadside neem / eucalyptus trees
+            for (int i = 0; i < _city.TreeSpots.Count; i++)
+            {
+                var tp = _city.TreeSpots[i];
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.name = $"TreeTrunk_{i}";
+                trunk.transform.SetParent(_root, false);
+                trunk.transform.position = tp + new Vector3(0f, 1.8f, 0f);
+                trunk.transform.localScale = new Vector3(0.45f, 1.8f, 0.45f);
+                Destroy(trunk.GetComponent<Collider>());
+                trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+
+                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.name = $"TreeCrown_{i}";
+                crown.transform.SetParent(_root, false);
+                crown.transform.position = tp + new Vector3(0f, 4.4f + (i % 3) * 0.4f, 0f);
+                float r = 3.2f + (i % 3) * 0.65f;
+                crown.transform.localScale = new Vector3(r, r * 0.78f, r);
+                Destroy(crown.GetComponent<Collider>());
+                crown.GetComponent<Renderer>().sharedMaterial = (i % 2 == 0) ? foliageA : foliageB;
+            }
+
+            // 9. Parked Vahan Sedans along curbs
+            for (int i = 0; i < _city.ParkedCarSpots.Count; i++)
+            {
+                var pose = _city.ParkedCarSpots[i];
+                SpawnVehicleVisual($"Parked_Vahan_{i}", pose.position, pose.rotation, false);
+            }
+        }
+
+        private GameObject SpawnOptionalPrefab(GameObject prefab, string name, Vector3 pos, Quaternion rot, float scale, bool ensureCollider)
+        {
+            if (prefab == null) return null;
+            var go = Instantiate(prefab, pos, rot, _root);
+            go.name = name;
+            go.transform.localScale = Vector3.one * scale;
+            if (ensureCollider && go.GetComponentInChildren<Collider>() == null)
+                go.AddComponent<BoxCollider>();
+            HideCollisionProxies(go);
+            return go;
+        }
+
+        private static void HideCollisionProxies(GameObject go)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.name.EndsWith("_Col", System.StringComparison.OrdinalIgnoreCase))
+                    r.enabled = false;
+            }
+        }
+
+        private Transform SpawnVehicleVisual(string name, Vector3 pos, Quaternion rot, bool isBus)
+        {
+            if (!isBus && sedanPrefab != null)
+            {
+                var go = Instantiate(sedanPrefab, pos, rot, _root);
+                go.name = name;
+                HideCollisionProxies(go);
+                return go.transform;
+            }
+
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(_root, false);
+            box.transform.position = pos + Vector3.up * (isBus ? 1.4f : 0.7f);
+            box.transform.rotation = rot;
+            box.transform.localScale = isBus ? new Vector3(2.4f, 2.8f, 9.5f) : new Vector3(1.85f, 1.4f, 4.2f);
+            Destroy(box.GetComponent<Collider>());
+            box.GetComponent<Renderer>().sharedMaterial = Palette.MakeLitMaterial(
+                isBus ? "M_BusGreen" : "M_CarSilver",
+                isBus ? Palette.HighwayGreen : Palette.ConcreteLight,
+                0.55f, 0.25f);
+            return box.transform;
         }
 
         private void SetupPlayerAndCamera()
         {
+            float cz = KeshvaraVerticalSliceDescriptor.DistrictCenterZ;
             var playerGo = new GameObject("Player_Hero");
             playerGo.transform.SetParent(_root, false);
-            playerGo.transform.position = new Vector3(-17.5f, 1.2f, KeshvaraVerticalSliceDescriptor.DistrictCenterZ - 32f);
+            playerGo.transform.position = new Vector3(-21.2f, 0.22f, cz - 44f);
 
             var cc = playerGo.AddComponent<CharacterController>();
             cc.height = 1.8f;
@@ -221,7 +514,7 @@ namespace NH44
             vis.name = "HeroBody";
             vis.transform.SetParent(playerGo.transform, false);
             vis.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            vis.transform.localScale = new Vector3(0.75f, 0.9f, 0.75f);
+            vis.transform.localScale = new Vector3(0.72f, 0.88f, 0.72f);
             Destroy(vis.GetComponent<Collider>());
             vis.GetComponent<Renderer>().sharedMaterial = Palette.MakeLitMaterial("M_HeroGold", Palette.ArjunGold, 0.4f);
 
@@ -229,31 +522,36 @@ namespace NH44
             _cam = Camera.main;
             if (_cam != null)
             {
-                _cam.fieldOfView = _accessibility.FieldOfViewDeg;
-                _cam.farClipPlane = 1500f;
+                _cam.fieldOfView = 58f;
+                _cam.farClipPlane = 1600f;
             }
         }
 
         private void SpawnTraffic()
         {
-            var carMat = Palette.MakeLitMaterial("M_VS_Car", Palette.ConcreteLight, 0.6f, 0.3f);
-            var busMat = Palette.MakeLitMaterial("M_VS_Bus", Palette.HighwayGreen, 0.35f);
             for (int i = 0; i < _trafficGraph.Lanes.Count; i++)
             {
                 var lane = _trafficGraph.Lanes[i];
                 for (int v = 0; v < 2; v++)
                 {
                     bool isBus = !lane.IsServiceRoad && v == 1;
-                    var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    go.name = $"Traffic_{lane.LaneId}_{v}";
-                    go.transform.SetParent(_root, false);
-                    go.transform.localScale = isBus ? new Vector3(2.4f, 2.8f, 9.5f) : new Vector3(1.85f, 1.4f, 4.2f);
-                    Destroy(go.GetComponent<Collider>());
-                    go.GetComponent<Renderer>().sharedMaterial = isBus ? busMat : carMat;
+                    Transform tr = SpawnVehicleVisual($"Traffic_{lane.LaneId}_{v}", Vector3.zero, Quaternion.identity, isBus);
                     float startT = (v * 0.5f + _seed.NextFloat01() * 0.35f) % 1f;
-                    _vehicles.Add((go.transform, lane, startT, lane.SpeedLimitMps * (0.7f + 0.25f * _seed.NextFloat01())));
+                    _vehicles.Add((tr, lane, startT, lane.SpeedLimitMps * (0.65f + 0.25f * _seed.NextFloat01())));
+                    _trafficTransforms.Add(tr);
                 }
             }
+        }
+
+        private void SetupMinimap()
+        {
+            _minimap = gameObject.AddComponent<Nh44Minimap>();
+            _minimap.Initialize(
+                _city,
+                _playerMotor != null ? _playerMotor.transform : null,
+                _cam != null ? _cam.transform : null,
+                _trafficTransforms,
+                FictionalNamingRegistry.GetCityName(6));
         }
 
         private void Update()
@@ -263,32 +561,56 @@ namespace NH44
             _abilities.Tick(dt);
             _events.AdvanceMinutes(dt * minutesPerSecond);
 
-            // Player movement via New Input System
             var kb = Keyboard.current;
+            var mouse = Mouse.current;
             if (kb != null && _playerMotor != null)
             {
-                if (kb.hKey.wasPressedThisFrame) _showHud = !_showHud;
+                if (kb.hKey.wasPressedThisFrame)
+                {
+                    _showHud = !_showHud;
+                    if (_minimap != null) _minimap.SetVisible(_showHud);
+                }
                 if (kb.spaceKey.wasPressedThisFrame) _playerMotor.BufferJump();
                 if (kb.cKey.wasPressedThisFrame) _playerMotor.SetCrouch(!_playerMotor.IsCrouching);
                 if (kb.f5Key.wasPressedThisFrame) SaveNow();
                 if (kb.f9Key.wasPressedThisFrame) LoadNow();
 
-                Vector2 move = Vector2.zero;
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
+                // Camera orbit (Q/E or Right Mouse drag) + scroll zoom
+                if (kb.qKey.isPressed) _camYaw -= 78f * dt;
+                if (kb.eKey.isPressed) _camYaw += 78f * dt;
+                if (mouse != null)
+                {
+                    if (mouse.rightButton.isPressed)
+                    {
+                        Vector2 delta = mouse.delta.ReadValue();
+                        _camYaw += delta.x * 0.22f;
+                        _camPitch = Mathf.Clamp(_camPitch - delta.y * 0.16f, 6f, 52f);
+                    }
+                    float scroll = mouse.scroll.ReadValue().y;
+                    if (Mathf.Abs(scroll) > 0.01f)
+                        _camDist = Mathf.Clamp(_camDist - scroll * 0.008f, 4.2f, 16f);
+                }
 
-                _playerMotor.TickMove(move, _cam != null ? _cam.transform : null, kb.leftShiftKey.isPressed, kb.leftCtrlKey.isPressed, dt);
+                // Freeze movement while full-city map is open
+                if (_minimap == null || !_minimap.IsFullMapOpen)
+                {
+                    Vector2 move = Vector2.zero;
+                    if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
+                    if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
+                    if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
+                    if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
+                    _playerMotor.TickMove(move, _cam != null ? _cam.transform : null, kb.leftShiftKey.isPressed, kb.leftCtrlKey.isPressed, dt);
+                }
 
                 if (_cam != null)
                 {
-                    Vector3 desired = _playerMotor.transform.position + new Vector3(0f, 6.5f, -11.5f);
-                    _cam.transform.position = Vector3.Lerp(_cam.transform.position, desired, dt * 6f);
-                    _cam.transform.LookAt(_playerMotor.transform.position + Vector3.up * 1.4f);
+                    Quaternion rot = Quaternion.Euler(_camPitch, _camYaw, 0f);
+                    Vector3 pivot = _playerMotor.transform.position + Vector3.up * 1.65f;
+                    Vector3 desired = pivot + rot * new Vector3(0.45f, 0.35f, -_camDist);
+                    _cam.transform.position = Vector3.Lerp(_cam.transform.position, desired, Mathf.Clamp01(dt * 10f));
+                    _cam.transform.LookAt(pivot + rot * new Vector3(0.45f, 0f, 3.0f));
                 }
 
-                // Update streaming & AI LOD sample
                 _streaming.GatherRequests(_playerMotor.transform.position, _playerMotor.transform.forward * _playerMotor.PlanarSpeed, _streamBuf);
                 float distToAnom = _anomalyOrb != null ? Vector3.Distance(_playerMotor.transform.position, _anomalyOrb.position) : 999f;
                 _currentNpcTier = _aiLod.Evaluate(_currentNpcTier, distToAnom, false);
@@ -302,15 +624,27 @@ namespace NH44
                 float len = Mathf.Max(1f, Vector3.Distance(item.lane.Start, item.lane.End));
                 float t = (item.t + (item.speed * dt) / len) % 1f;
                 Vector3 pos = Vector3.Lerp(item.lane.Start, item.lane.End, t);
-                pos.y = item.tr.localScale.y * 0.5f + 0.08f;
+                bool isFallbackBox = item.tr.name.Contains("_1") && item.tr.GetComponent<MeshFilter>() != null;
+                pos.y = isFallbackBox ? item.tr.localScale.y * 0.5f + 0.08f : 0.08f;
                 item.tr.position = pos;
                 Vector3 dir = (item.lane.End - item.lane.Start).normalized;
                 if (dir.sqrMagnitude > 0.001f) item.tr.rotation = Quaternion.LookRotation(dir, Vector3.up);
                 _vehicles[i] = (item.tr, item.lane, t, item.speed);
             }
 
-            if (_anomalyOrb != null)
-                _anomalyOrb.Rotate(0f, dt * 36f, 0f);
+            if (_anomalyOrb != null) _anomalyOrb.Rotate(0f, dt * 36f, 0f);
+            if (_anomalyRing != null) _anomalyRing.Rotate(dt * 18f, dt * 28f, 0f);
+
+            if (_minimap != null)
+            {
+                int h = ((int)_clock.MinuteOfDay / 60) % 24;
+                int m = (int)_clock.MinuteOfDay % 60;
+                _minimap.UpdateHudData(
+                    $"Day {_clock.Day} • {h:00}:{m:00}",
+                    FictionalNamingRegistry.FormatCurrency(_economy.BalanceMc),
+                    $"Objective: {_quest.Status} — Ember Chai Cart",
+                    _lastStatus);
+            }
         }
 
         private void SaveNow()
@@ -340,19 +674,6 @@ namespace NH44
             {
                 _lastStatus = $"Load Failed: {err}";
             }
-        }
-
-        private void OnGUI()
-        {
-            if (!_showHud) return;
-            GUI.Box(new Rect(14, 14, 420, 128), "NH44 — Keshvara Vertical Slice (All Milestones Integrated)");
-            int h = ((int)_clock.MinuteOfDay / 60) % 24;
-            int m = (int)_clock.MinuteOfDay % 60;
-            GUI.Label(new Rect(24, 38, 400, 22), $"{FictionalNamingRegistry.HighwayName} | {FictionalNamingRegistry.GetCityName(6)} | Day {_clock.Day} {h:00}:{m:00}");
-            GUI.Label(new Rect(24, 58, 400, 22), $"Hero: {_heroIdentity.DisplayName} | Balance: {FictionalNamingRegistry.FormatCurrency(_economy.BalanceMc)} | Quest: {_quest.Status}");
-            GUI.Label(new Rect(24, 78, 400, 22), $"Streaming chunks: {_streamBuf.Count} | AI LOD Tier: {(int)_currentNpcTier} | Events: {_events.ActiveEvents.Count}");
-            GUI.Label(new Rect(24, 98, 400, 22), $"Controls: WASD Move · Shift Sprint · Space Jump · C Crouch · F5 Save · F9 Load · H HUD");
-            GUI.Label(new Rect(24, 118, 400, 22), $"Status: {_lastStatus}");
         }
 
         private GameObject AddBox(string name, Vector3 pos, Vector3 scale, Material mat, bool keepCollider)
