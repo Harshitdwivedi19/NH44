@@ -31,3 +31,7 @@
 ## Milestone 5 — World Scalability *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `WorldChunkIndex` (2D partition coords + floating-origin shift), `ChunkStreamingScheduler` (look-ahead visual/simulation radii), and `DeterministicDistrictSeed` (SplitMix64 PRNG + authored overrides).
 - [ ] Profile Addressables additive chunk loading and streaming memory in Unity `6000.7.1f1`. *(Blocked on Unity Editor & GPU)*
+
+## Milestone 6 — Supernatural Gameplay *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `SupernaturalAnomalyState`, `AbilityRuntime` (cooldown/energy/stamina ruleset), and `HollowExpanseDungeonState` (persistent underground progression).
+- [ ] Build dungeon geometry, anomaly VFX, and boss encounter scenes inside Blender + Unity `6000.7.1f1`. *(Blocked on Blender/Unity/GPU)*
