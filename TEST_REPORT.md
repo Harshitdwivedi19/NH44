@@ -16,6 +16,7 @@
 | Vertical-slice ID cross-check | Python regex check vs `FICTIONAL_NAMING_REGISTRY.json` | **Passed** | All `7` IDs (`city.keshvara`, `road.meridian_corridor`, `org.keshvara_tea`, `poi.keshvara_*`) verified |
 | Corridor region ID cross-check | Python check vs `FICTIONAL_NAMING_REGISTRY.json` | **Passed** | All `12/12` cities match `CorridorRegionRegistry.cs` |
 | Unified CI preflight suite | `python3 tools/ci/preflight.py` | **Passed** | `5/5` suites passed (JSON/parity, `.meta`, Python syntax, registry IDs, asset validator & MLP weights) |
+| Release build manifest | `python3 tools/ci/build_manifest.py` | **Passed** | Emitted JSON manifest (`Unity 6000.7.1f1`, `URP 17.7.0`, `9` assets, `5` license gates) |
 | Unity `.meta` file completeness | Scan `NH44/Assets/` | **Passed** | Zero missing `.meta` files |
 | `live-preview/server.py --selftest-abi` | Requires `libnh44_sim.so` | **Blocked** | Linux `.so` not present; Blood compiler not installed |
 | Blood `blood check` / `blood test` | Requires `blood` compiler | **Blocked** | `blood` CLI not installed on VM |

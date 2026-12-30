@@ -47,3 +47,7 @@
 ## Milestone 9 — Alpha & Beta Stabilization *(Headless Preflight Implemented — Runtime QA Blocked)*
 - [x] Add `AccessibilitySettings` (`NH44.Core`) and standalone reproducible `tools/ci/preflight.py` (5/5 headless checks passing).
 - [ ] Execute Unity Edit/Play Mode suites, save-corruption soak tests, and performance profiling. *(Blocked on Unity Editor & GPU)*
+
+## Milestone 10 — Release Preparation *(Headless Gates Ready — Commercial Ship Blocked)*
+- [x] Add `tools/ci/build_manifest.py` and `RELEASE_READINESS.md` documenting all completed and blocked release gates.
+- [ ] Clear Unity/Blender/Blood standalone build, GPU profiling, asset licensing (`5` warnings), and legal IP review gates before commercial release.
