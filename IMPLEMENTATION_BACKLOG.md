@@ -23,3 +23,7 @@
 ## Milestone 3 — Playable Vertical Slice (Keshvara & The Meridian Corridor) *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `IInteractable` reservation contract, `ThirdPersonMotor` (`CharacterController` locomotion + jump buffer), `LeftHandTrafficGraph` (highway + service roads), `AudioBusManager` (7 buses), and `KeshvaraVerticalSliceDescriptor`.
 - [ ] Wire vertical slice scene prefabs, Cinemachine camera, vehicle physics, and audio clips inside Unity `6000.7.1f1`. *(Blocked on Unity/Blender/audio assets)*
+
+## Milestone 4 — Living World *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `NpcIdentityRecord` (bounded short/long-term memory), `AiLodHysteresisController` (`Tier 0`–`Tier 3` with hysteresis), `NpcScheduleResolver` (weather-aware daily routines), and `AiDebugSnapshot`.
+- [ ] Run multi-NPC Play Mode social & NLOD soak tests in Unity `6000.7.1f1`. *(Blocked on Unity Editor)*
