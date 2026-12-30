@@ -35,3 +35,7 @@
 ## Milestone 6 — Supernatural Gameplay *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `SupernaturalAnomalyState`, `AbilityRuntime` (cooldown/energy/stamina ruleset), and `HollowExpanseDungeonState` (persistent underground progression).
 - [ ] Build dungeon geometry, anomaly VFX, and boss encounter scenes inside Blender + Unity `6000.7.1f1`. *(Blocked on Blender/Unity/GPU)*
+
+## Milestone 7 — Game Depth *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `QuestGraphState` (softlock-safe recovery), `EconomyLedger` (Meridian Credit `MC` + faction reputation), and `ProtagonistRoster` (multi-protagonist switching).
+- [ ] Author dialogue trees, combat animation sync, and Play Mode quest integration tests in Unity `6000.7.1f1`. *(Blocked on Unity Editor)*
