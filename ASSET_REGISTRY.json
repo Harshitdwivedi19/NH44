@@ -126,6 +126,20 @@
       "ai_generated": false,
       "quality_class": "Blockout",
       "review_status": "pending_blender_render_review"
+    },
+    {
+      "asset_id": "thirdparty.fastnoiselite",
+      "path": "NH44/Assets/ThirdParty/FastNoiseLite/FastNoiseLite.cs",
+      "creator": "Jordan Peck & Contributors (Auburn/FastNoiseLite)",
+      "source": "https://github.com/Auburn/FastNoiseLite (tag v1.1.1)",
+      "license": "MIT",
+      "commercial_use": "yes",
+      "attribution_required": true,
+      "modification_allowed": true,
+      "redistribution_restrictions": "Retain MIT copyright and permission notice",
+      "ai_generated": false,
+      "quality_class": "Gameplay-ready",
+      "review_status": "approved_mit"
     }
   ]
 }
