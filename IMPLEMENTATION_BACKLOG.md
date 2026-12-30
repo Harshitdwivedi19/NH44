@@ -39,3 +39,7 @@
 ## Milestone 7 — Game Depth *(Core Modules Implemented — Runtime Verification Blocked)*
 - [x] Add `QuestGraphState` (softlock-safe recovery), `EconomyLedger` (Meridian Credit `MC` + faction reputation), and `ProtagonistRoster` (multi-protagonist switching).
 - [ ] Author dialogue trees, combat animation sync, and Play Mode quest integration tests in Unity `6000.7.1f1`. *(Blocked on Unity Editor)*
+
+## Milestone 8 — Production Expansion *(Core Modules Implemented — Runtime Verification Blocked)*
+- [x] Add `CorridorRegionRegistry` (all 12 fictional Meridian Corridor regions verified against registry) and `WorldEventScheduler` (regional dynamic events).
+- [ ] Expand authored regional Blender kits, interiors, and additional dungeons. *(Blocked on Blender/Unity/GPU)*
